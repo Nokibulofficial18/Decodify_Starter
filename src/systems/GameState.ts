@@ -19,6 +19,8 @@ class GameState {
   levelShards = 0;
   /** Total Code Shards placed in the current level. */
   levelTotalShards = 0;
+  /** Deaths suffered on the current level during this run. */
+  levelDeaths = 0;
   currentLevelId = '';
 
   startRun(levelId: string): void {
@@ -26,11 +28,16 @@ class GameState {
     this.coins = 0;
     this.shards = 0;
     this.score = 0;
+    this.levelDeaths = 0;
+    this.currentLevelId = '';
     this.startLevel(levelId);
   }
 
   /** Entering a new level keeps lives/score, resets per-level counters. */
   startLevel(levelId: string, totalShards = 0): void {
+    if (this.currentLevelId !== levelId) {
+      this.levelDeaths = 0;
+    }
     this.currentLevelId = levelId;
     this.levelCoins = 0;
     this.levelShards = 0;
@@ -63,6 +70,7 @@ class GameState {
   /** Returns true when the player still has lives left. */
   loseLife(): boolean {
     this.lives = Math.max(0, this.lives - 1);
+    this.levelDeaths += 1;
     bus.emit('lives:changed', { lives: this.lives });
     return this.lives > 0;
   }
@@ -75,6 +83,7 @@ class GameState {
     this.levelCoins = 0;
     this.levelShards = 0;
     this.levelTotalShards = 0;
+    this.levelDeaths = 0;
     this.currentLevelId = '';
   }
 }

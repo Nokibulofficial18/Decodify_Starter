@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { hydrateLevelNpcs } from '@/ai/dialogue';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
@@ -112,6 +113,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.bindKeys();
+    this.refreshNpcDialogue();
 
     this.events.once('shutdown', () => {
       this.scene.stop(SCENES.HUD);
@@ -220,6 +222,7 @@ export class GameScene extends Phaser.Scene {
       recharged ? `+${shard.bonusPoints} SHARD · ECHO!` : `+${shard.bonusPoints} SHARD`,
       '#7ef2d0',
     );
+    this.refreshNpcDialogue();
   }
 
   private handleEnemy(enemy: Enemy): void {
@@ -334,6 +337,19 @@ export class GameScene extends Phaser.Scene {
     if (this.finished || this.dying) return;
     this.scene.pause();
     this.scene.launch(SCENES.PAUSE, { levelId: this.levelDef.id });
+  }
+
+  private refreshNpcDialogue(): void {
+    const npcs = this.groups.npcs.getChildren() as Npc[];
+    if (npcs.length === 0) return;
+
+    void hydrateLevelNpcs(npcs, this.levelDef, {
+      lives: gameState.lives,
+      levelDeaths: gameState.levelDeaths,
+      levelShards: gameState.levelShards,
+      levelTotalShards: gameState.levelTotalShards,
+      coins: gameState.coins,
+    });
   }
 
   /* -------------------------------------------------------- platform ride */

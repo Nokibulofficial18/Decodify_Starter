@@ -3,9 +3,13 @@ import { DEPTH, GAME } from '@/config/game';
 import { TEX } from '@/core/textures';
 import type { GameScene } from '@/scenes/GameScene';
 
+export type DialogueSource = 'fallback' | 'ai';
+
 export interface NpcOptions {
   name: string;
   lines: string[];
+  /** Optional character persona/role used by adaptive AI dialogue. */
+  personality?: string;
   /** Optional texture key. Defaults to the built-in robot. */
   texture?: string;
 }
@@ -13,14 +17,18 @@ export interface NpcOptions {
 /**
  * A friendly NPC with a speech bubble.
  *
- * This is the smallest possible "my own content" example: give it a name and
- * some lines in level JSON and it is alive. See docs/CHALLENGES.md.
+ * Predefined `lines` from level JSON always load immediately as the offline
+ * default; async AI dialogue can upgrade them via `setLines(lines, 'ai')`.
  */
 export class Npc extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.StaticBody;
 
   readonly npcName: string;
+  readonly personality?: string;
+  readonly fallbackLines: readonly string[];
+
   private lines: string[];
+  private source: DialogueSource = 'fallback';
   private lineIndex = 0;
   private nextTalkAt = 0;
   private bubble?: Phaser.GameObjects.Text;
@@ -29,7 +37,10 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   constructor(scene: GameScene, x: number, y: number, options: NpcOptions) {
     super(scene, x, y, options.texture ?? TEX.npc);
     this.npcName = options.name;
-    this.lines = options.lines.length > 0 ? options.lines : ['...'];
+    this.personality = options.personality;
+    const initialLines = options.lines.length > 0 ? [...options.lines] : ['...'];
+    this.fallbackLines = initialLines;
+    this.lines = [...initialLines];
 
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
@@ -53,16 +64,37 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
+  get dialogueSource(): DialogueSource {
+    return this.source;
+  }
+
+  get currentLines(): readonly string[] {
+    return this.lines;
+  }
+
   /**
    * Replace the dialogue and restart at the first line.
    *
-   * Use this for dynamic dialogue: give the NPC fallback lines in level JSON,
-   * then swap in generated lines when (and if) they arrive. See docs/AI.md.
+   * Backwards-compatible with single-argument `setLines(lines)` while allowing
+   * the AI service to tag upgraded dialogue (`source = 'ai'`) or restore
+   * predefined lines (`resetToFallback()`).
    */
-  setLines(lines: string[]): void {
+  setLines(lines: string[], source: DialogueSource = 'ai'): void {
     if (lines.length === 0) return;
-    this.lines = lines;
+    this.lines = [...lines];
+    this.source = source;
     this.lineIndex = 0;
+
+    if (this.label.active) {
+      this.label
+        .setText(source === 'ai' ? `${this.npcName} · AI` : this.npcName)
+        .setColor(source === 'ai' ? '#7ef2d0' : '#dbe7ff');
+    }
+  }
+
+  /** Restore the original predefined dialogue from level JSON. */
+  resetToFallback(): void {
+    this.setLines([...this.fallbackLines], 'fallback');
   }
 
   /** Show the next line. Ignored if the player is still reading. */
@@ -78,15 +110,19 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   private showBubble(line: string): void {
     this.bubble?.destroy();
 
+    const gameScene = this.scene as GameScene;
+    const worldWidth = gameScene.level?.widthPx ?? GAME.WIDTH;
+    const clampedX = Phaser.Math.Clamp(this.x, 112, Math.max(112, worldWidth - 112));
+
     const bubble = this.scene.add
-      .text(this.x, this.y - 24, line, {
+      .text(clampedX, this.y - 24, line, {
         fontFamily: GAME.FONT,
         fontSize: '12px',
         color: '#0d1117',
-        backgroundColor: '#f4f8ff',
+        backgroundColor: this.source === 'ai' ? '#e6fff9' : '#f4f8ff',
         padding: { x: 8, y: 6 },
         align: 'center',
-        wordWrap: { width: 200 },
+        wordWrap: { width: 204 },
       })
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.npcs + 1)

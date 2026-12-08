@@ -39,6 +39,7 @@
       "x": 5,
       "y": 14,
       "name": "Vesper",
+      "personality": "solemn, mysterious temple watcher versed in Corrupted Guardians and hidden crypt lore",
       "lines": [
         "Corrupted Guardians patrol the courtyard and sanctum—bait their charge, then stomp twice!",
         "A Code Shard rests in the sunken crypt beneath the central bridge.",
@@ -239,6 +240,7 @@
       "x": 80,
       "y": 13,
       "name": "Archon",
+      "personality": "ancient, dignified digital sage guarding the temple purification beacon",
       "lines": [
         "You have braved the shattered sanctum.",
         "Touch the altar beacon to purge the corruption from this sector!"

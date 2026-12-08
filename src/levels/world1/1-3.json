@@ -39,6 +39,7 @@
       "x": 5,
       "y": 14,
       "name": "Lyra",
+      "personality": "curious crystal geologist fascinated by Echo Jumps and resonating Code Shards",
       "lines": [
         "Press Jump in mid-air to trigger an Echo Jump across wide rifts!",
         "Three glowing Code Shards are hidden high among these crystal vaults.",
@@ -246,6 +247,7 @@
       "x": 70,
       "y": 14,
       "name": "Orrin",
+      "personality": "dry-witted veteran rift scout relieved to see travelers survive the crystal chasm",
       "lines": [
         "You crossed the crystal rift in one piece!",
         "Beyond that beacon lies the Corrupted Temple—watch its shifting sanctum."

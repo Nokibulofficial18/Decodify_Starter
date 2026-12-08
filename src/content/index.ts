@@ -39,6 +39,7 @@ registerEntity('npc.keeper', (scene, spec) => {
   return new Npc(scene, spec.x, spec.y, {
     name: String(spec.name ?? 'Keeper'),
     lines: Array.isArray(spec.lines) ? spec.lines.map(String) : [],
+    personality: typeof spec.personality === 'string' ? spec.personality : undefined,
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
 });
