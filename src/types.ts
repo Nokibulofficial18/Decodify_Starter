@@ -63,6 +63,8 @@ export interface Theme {
 /** Payloads for the global event bus. Add your own events here. */
 export interface GameEvents {
   'coins:changed': { coins: number };
+  'shards:changed': { shards: number; levelShards: number; levelTotalShards: number };
+  'echo:changed': { available: boolean };
   'lives:changed': { lives: number };
   'score:changed': { score: number };
   'level:started': {
@@ -84,6 +86,7 @@ export interface RunResult {
   outcome: 'complete' | 'gameover';
   levelId: string;
   coins: number;
+  shards?: number;
   score: number;
   lives: number;
 }

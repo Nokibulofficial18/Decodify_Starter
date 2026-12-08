@@ -25,6 +25,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     6,
     -1,
   );
+
+  create(
+    scene,
+    'guardian-march',
+    [
+      { key: TEX.guardian, frame: 0 },
+      { key: TEX.guardian, frame: 1 },
+    ],
+    5,
+    -1,
+  );
 }
 
 function create(

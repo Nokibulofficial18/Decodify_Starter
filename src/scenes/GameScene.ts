@@ -5,7 +5,8 @@ import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
-import { createPlayer } from '@/content/player';
+import { createPlayer, EchoPlayer } from '@/content/player';
+import type { CodeShard } from '@/entities/CodeShard';
 import type { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
@@ -22,6 +23,7 @@ import type { LevelDef, RunResult } from '@/types';
 
 export interface WorldGroups {
   coins: Phaser.Physics.Arcade.Group;
+  shards: Phaser.Physics.Arcade.Group;
   enemies: Phaser.Physics.Arcade.Group;
   npcs: Phaser.Physics.Arcade.StaticGroup;
   springs: Phaser.Physics.Arcade.StaticGroup;
@@ -78,6 +80,7 @@ export class GameScene extends Phaser.Scene {
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
+      shards: this.physics.add.group({ allowGravity: false }),
       enemies: this.physics.add.group(),
       npcs: this.physics.add.staticGroup(),
       springs: this.physics.add.staticGroup(),
@@ -87,6 +90,7 @@ export class GameScene extends Phaser.Scene {
 
     this.level = new LevelManager(this, def);
     this.level.build();
+    gameState.levelTotalShards = this.groups.shards.getLength();
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     this.player = createPlayer(this, spawn.x, spawn.y);
@@ -154,6 +158,10 @@ export class GameScene extends Phaser.Scene {
       this.handleCoin(object as Coin);
     });
 
+    this.physics.add.overlap(this.player, this.groups.shards, (_p, object) => {
+      this.handleShard(object as CodeShard);
+    });
+
     this.physics.add.overlap(this.player, this.groups.enemies, (_p, object) => {
       this.handleEnemy(object as Enemy);
     });
@@ -197,22 +205,52 @@ export class GameScene extends Phaser.Scene {
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
+  private handleShard(shard: CodeShard): void {
+    if (!shard.collect()) return;
+    gameState.addShard(shard.bonusPoints);
+
+    const recharged =
+      this.player instanceof EchoPlayer ? this.player.rechargeEchoJump() : false;
+
+    this.burst(shard.x, shard.y, 0x7ef2d0, 11);
+    this.burst(shard.x, shard.y, 0xc084fc, 6);
+    this.floatingText(
+      shard.x,
+      shard.y - 14,
+      recharged ? `+${shard.bonusPoints} SHARD · ECHO!` : `+${shard.bonusPoints} SHARD`,
+      '#7ef2d0',
+    );
+  }
+
   private handleEnemy(enemy: Enemy): void {
     if (!enemy.alive) return;
 
     const player = this.player;
+    const now = this.time.now;
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
 
     if (stomping) {
-      enemy.kill();
+      const outcome = enemy.onStomped(now);
+      if (outcome === 'ignored') return;
+
       player.bounce();
+
+      if (outcome === 'damaged') {
+        gameState.addScore(50);
+        this.burst(enemy.x, enemy.y - 6, 0xff4d79, 10);
+        this.floatingText(enemy.x, enemy.y - 20, 'SHIELD BROKEN +50', '#ff8ba5');
+        this.cameras.main.shake(85, 0.0045);
+        return;
+      }
+
       gameState.addScore(enemy.points);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;
     }
 
-    if (!player.hurt(enemy.x, this.time.now)) return;
+    if (!enemy.canHurtPlayer(now)) return;
+    if (!player.hurt(enemy.x, now)) return;
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (!gameState.loseLife()) this.gameOver();
   }
@@ -283,6 +321,7 @@ export class GameScene extends Phaser.Scene {
       outcome,
       levelId: this.levelDef.id,
       coins: gameState.coins,
+      shards: gameState.shards,
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
     };
@@ -337,6 +376,29 @@ export class GameScene extends Phaser.Scene {
   }
 
   /* ------------------------------------------------------------ effects */
+
+  private floatingText(x: number, y: number, message: string, color: string): void {
+    const label = this.add
+      .text(x, y, message, {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#0d1117',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.effects + 1);
+
+    this.tweens.add({
+      targets: label,
+      y: y - 26,
+      alpha: 0,
+      duration: 620,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
+  }
 
   private burst(x: number, y: number, tint: number, quantity: number): void {
     const emitter = this.add.particles(x, y, TEX.particle, {

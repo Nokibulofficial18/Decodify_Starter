@@ -14,7 +14,10 @@ import { TouchControls } from '@/ui/TouchControls';
  */
 export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
+  private shardIcon!: Phaser.GameObjects.Image;
+  private shardsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
+  private echoText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
@@ -42,8 +45,19 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
+    this.shardIcon = this.add
+      .image(110, 27, TEX.codeShard)
+      .setScale(0.85)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.hud);
+
+    this.shardsText = this.add
+      .text(128, 27, '', { fontFamily: GAME.FONT, fontSize: '17px', color: '#7ef2d0' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+
     this.scoreText = this.add
-      .text(136, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
+      .text(198, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
@@ -56,6 +70,15 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.hud)
       .setShadow(0, 2, '#00000088', 3);
+
+    this.echoText = this.add
+      .text(GAME.WIDTH - 154, 27, 'ECHO ●', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#7ef2d0',
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(DEPTH.hud);
 
     this.livesText = this.add
       .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
@@ -91,6 +114,11 @@ export class HudScene extends Phaser.Scene {
 
     this.unsubscribers.push(
       bus.on('coins:changed', () => this.refreshStats()),
+      bus.on('shards:changed', () => {
+        this.refreshStats();
+        this.punchShardCounter();
+      }),
+      bus.on('echo:changed', ({ available }) => this.refreshEcho(available)),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
@@ -114,10 +142,43 @@ export class HudScene extends Phaser.Scene {
 
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
+    const shardLabel =
+      gameState.levelTotalShards > 0
+        ? `${gameState.levelShards}/${gameState.levelTotalShards}`
+        : `${gameState.shards}`;
+    this.shardsText.setText(shardLabel);
     this.scoreText.setText(`SCORE ${gameState.score}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
+  }
+
+  private refreshEcho(available: boolean): void {
+    this.echoText
+      .setText(available ? 'ECHO ●' : 'ECHO ○')
+      .setColor(available ? '#7ef2d0' : '#6e819c');
+  }
+
+  private punchShardCounter(): void {
+    this.tweens.killTweensOf([this.shardIcon, this.shardsText]);
+    this.shardIcon.setScale(0.85);
+    this.shardsText.setScale(1);
+
+    this.tweens.add({
+      targets: this.shardIcon,
+      scale: 1.25,
+      duration: 130,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+
+    this.tweens.add({
+      targets: this.shardsText,
+      scale: 1.22,
+      duration: 130,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
   }
 
   private showToast(text: string): void {

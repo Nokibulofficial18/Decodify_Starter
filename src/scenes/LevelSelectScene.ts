@@ -98,9 +98,10 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
     const unlocked = save.isUnlocked(level.id);
-    const width = 230;
+    const compact = world.levels.length > 3;
+    const width = compact ? 204 : 230;
     const height = 168;
-    const gap = 34;
+    const gap = compact ? 22 : 34;
     const total = world.levels.length * width + (world.levels.length - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 

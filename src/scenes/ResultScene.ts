@@ -48,13 +48,19 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
+    const shardCount = data.shards ?? 0;
     const lines = complete
       ? [
           `Coins collected   ${data.coins}`,
+          ...(shardCount > 0 ? [`Code Shards       ${shardCount}`] : []),
           `Score             ${data.score}`,
           `Lives remaining   ${data.lives}`,
         ]
-      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
+      : [
+          `Coins collected   ${data.coins}`,
+          ...(shardCount > 0 ? [`Code Shards       ${shardCount}`] : []),
+          `Score             ${data.score}`,
+        ];
 
     this.add
       .text(GAME.WIDTH / 2, 236, lines.join('\n'), {

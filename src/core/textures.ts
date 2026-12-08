@@ -16,8 +16,10 @@ import { seededRandom } from '@/utils/math';
 export const TEX = {
   hero: 'hero',
   walker: 'walker',
+  guardian: 'guardian',
   npc: 'npc',
   coin: 'coin',
+  codeShard: 'code-shard',
   goal: 'goal',
   spring: 'spring',
   spike: 'spike',
@@ -210,6 +212,66 @@ function drawCoin(ctx: Ctx): void {
   ctx.fillRect(11, 7, 2, 10);
 }
 
+function drawCodeShard(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 28, 28);
+
+  // Soft outer digital aura
+  circle(ctx, 14, 14, 13);
+  ctx.fillStyle = 'rgba(92, 225, 230, 0.22)';
+  ctx.fill();
+
+  // Outer diamond crystal border
+  ctx.beginPath();
+  ctx.moveTo(14, 2);
+  ctx.lineTo(24, 14);
+  ctx.lineTo(14, 26);
+  ctx.lineTo(4, 14);
+  ctx.closePath();
+  ctx.fillStyle = '#0e7490';
+  ctx.fill();
+
+  // Main cyan body
+  ctx.beginPath();
+  ctx.moveTo(14, 4);
+  ctx.lineTo(22, 14);
+  ctx.lineTo(14, 24);
+  ctx.lineTo(6, 14);
+  ctx.closePath();
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+
+  // Upper-left bright mint facet
+  ctx.beginPath();
+  ctx.moveTo(14, 4);
+  ctx.lineTo(14, 14);
+  ctx.lineTo(6, 14);
+  ctx.closePath();
+  ctx.fillStyle = '#7ef2d0';
+  ctx.fill();
+
+  // Lower-right violet data refraction facet
+  ctx.beginPath();
+  ctx.moveTo(14, 14);
+  ctx.lineTo(22, 14);
+  ctx.lineTo(14, 24);
+  ctx.closePath();
+  ctx.fillStyle = '#a855f7';
+  ctx.fill();
+
+  // Glowing inner code core + glint
+  ctx.beginPath();
+  ctx.moveTo(14, 9);
+  ctx.lineTo(18, 14);
+  ctx.lineTo(14, 19);
+  ctx.lineTo(10, 14);
+  ctx.closePath();
+  ctx.fillStyle = '#f0fdff';
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(11, 7, 2, 2);
+}
+
 function drawGoal(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 96);
   // pole
@@ -308,6 +370,71 @@ function drawWalker(ctx: Ctx): void {
   };
   frame(0, 0, 1);
   frame(32, 2, -1);
+}
+
+function drawGuardian(ctx: Ctx): void {
+  // two 32×32 frames side by side: armored corrupted sentinel
+  ctx.clearRect(0, 0, 64, 32);
+  const frame = (ox: number, bob: number, stride: number) => {
+    const top = 6 + bob;
+
+    // Jagged crimson corruption horns
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.moveTo(ox + 7, top + 4);
+    ctx.lineTo(ox + 4, top - 3);
+    ctx.lineTo(ox + 12, top + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(ox + 25, top + 4);
+    ctx.lineTo(ox + 28, top - 3);
+    ctx.lineTo(ox + 20, top + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Heavy obsidian-indigo armored chassis
+    ctx.fillStyle = '#1e1b3a';
+    rounded(ctx, ox + 4, top + 1, 24, 22, 6);
+    ctx.fill();
+
+    // Shoulder pauldrons & chest trim
+    ctx.fillStyle = '#3b2d6e';
+    rounded(ctx, ox + 6, top + 3, 20, 9, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(ox + 5, top + 5, 3, 7);
+    ctx.fillRect(ox + 24, top + 5, 3, 7);
+
+    // Dark glitch visor slit
+    ctx.fillStyle = '#090d16';
+    rounded(ctx, ox + 7, top + 8, 18, 7, 2);
+    ctx.fill();
+
+    // Fierce glowing dual optic cores
+    ctx.fillStyle = '#ff3b6b';
+    circle(ctx, ox + 12, top + 11.5, 2.3);
+    ctx.fill();
+    circle(ctx, ox + 20, top + 11.5, 2.3);
+    ctx.fill();
+    ctx.fillStyle = '#7ef2d0';
+    ctx.fillRect(ox + 11, top + 11, 2, 1.5);
+    ctx.fillRect(ox + 19, top + 11, 2, 1.5);
+
+    // Corrupted core emblem on chest
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(ox + 14, top + 17, 4, 3);
+
+    // Heavy armored greaves
+    ctx.fillStyle = '#141229';
+    rounded(ctx, ox + 6 + stride, 27, 8, 4, 2);
+    ctx.fill();
+    rounded(ctx, ox + 18 - stride, 27, 8, 4, 2);
+    ctx.fill();
+  };
+  frame(0, 0, 1);
+  frame(32, 1, -1);
 }
 
 function drawHero(ctx: Ctx): void {
@@ -437,9 +564,11 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
+  makeCanvas(scene, TEX.codeShard, 28, 28, drawCodeShard);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.guardian, 64, 32, drawGuardian);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';
@@ -453,6 +582,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
 
   addStripFrames(scene, TEX.walker, 2, 32);
+  addStripFrames(scene, TEX.guardian, 2, 32);
 }
 
 function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {

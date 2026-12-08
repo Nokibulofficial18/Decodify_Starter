@@ -32,6 +32,21 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   protected abstract tick(time: number, delta: number): void;
 
+  /** Whether touching this enemy from the side can hurt the player at `time`. */
+  canHurtPlayer(_time: number): boolean {
+    return this.alive;
+  }
+
+  /**
+   * Resolve a stomp from above. Multi-phase enemies can override this to absorb
+   * armor hits before being defeated.
+   */
+  onStomped(_time: number): 'killed' | 'damaged' | 'ignored' {
+    if (!this.alive) return 'ignored';
+    this.kill();
+    return 'killed';
+  }
+
   /** Stomped: flatten, fade, then remove. */
   kill(): void {
     if (!this.alive) return;
