@@ -1,126 +1,216 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: The Lost Code
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+**Decodify** is a 2D pixel-art fantasy action-platformer built with **Phaser 3 + TypeScript + Vite** for the **Decode December: Online Preliminary Hackathon**.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+An unknown corruption has fractured a digital fantasy world, scattering fragments of the Lost Code across forgotten meadows, bioluminescent caverns, and ruined temples. Armed with the **Echo Jump**, players traverse five distinct realms, recover hidden **Code Shards**, consult realm sentinels powered by adaptive AI dialogue, and confront the **3-Phase Code Guardian** inside the Corrupted Core to restore the world.
 
-## Prerequisites and quickstart
+> **Note for Judges:** Press **`U`** on the **Level Select** screen to unlock all 5 levels (`1-1` through `1-5`) immediately, then press **`1`–`5`** (or click any card) to jump straight into any stage—including custom levels `1-3`, `1-4`, and the `1-5` final boss stage.
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+---
+
+## Hackathon Change Summary
+
+Built on top of the official Decodify starter architecture (preserving the core game identity, scene flow, physics, merged tile collision builder, entity registry, `decodify.save.v1` save format, and live `~` tuning panel), this submission adds:
+
+1. **Three Original Playable Levels + Campaign Ending (5 Stages Total):**
+   - **1-3 "Crystal Caverns"** (`cave`), **1-4 "Corrupted Temple"** (`dusk`), and **1-5 "The Final Code"** (`core`), plus an atmospheric refresh of **1-1 "Forgotten Meadow"** and **1-2 "The Toolkit"** and a dedicated **`THE LOST CODE RESTORED`** campaign victory screen.
+2. **Five Original Mechanics, Hazards & Boss Entities:**
+   - **Echo Jump** (mid-air double jump with holographic afterimage & mid-air shard recharge), **Code Shards** (`code.shard`), **Corrupted Guardians** (`enemy.guardian`, 2-stomp armor + telegraphed charge), **Disappearing Phase Platforms** (`platform.disappearing`), **Moving Corrupted Saws** (`hazard.moving`), and the **3-Phase Code Guardian Final Boss** (`boss.codeGuardian`).
+3. **Complete Main Menu, HUD & Visual Overhaul:**
+   - Redesigned **Title Screen** (`DECODIFY — THE LOST CODE`) with an animated night-sanctuary hero diorama, floating runes, **PLAY GAME / LEVEL SELECT / SETTINGS** flow, RPG-styled dialogue plaques, Boss Health HUD bar, and 4 multi-layer parallax realm themes (`meadow`, `cave`, `dusk`, `core`).
+4. **Original Procedural Web Audio Soundtrack & SFX:**
+   - Zero-dependency Web Audio synthesizer (`src/core/sfx.ts`) providing distinct realm chiptune music tracks (including an intense `'core'` boss theme), 12 gameplay sound effects, and a persisted **`M`** mute toggle.
+5. **Optional AI Bonus Track — Adaptive NPC Dialogue with Guaranteed Offline Fallback:**
+   - Context-aware NPC dialogue (`src/ai/dialogue.ts` via `src/ai/client.ts`) reacting dynamically to NPC persona, realm hazards, player deaths/lives, and collected Code Shards, with non-blocking hydration and automatic fallback to authored JSON dialogue whenever offline.
+6. **Expanded Automated Verification:**
+   - **43 Vitest unit tests** across 7 suites (`tests/unit/`) covering level validation, save state, entity registry, Echo Jump, Code Shards, Corrupted Guardian AI, 3-phase Code Guardian boss logic, and AI online/offline dialogue behavior.
+
+---
+
+## Prerequisites & Quickstart
+
+Requires **Node.js 22.12+ LTS** (`node -v` to verify).
 
 ```bash
 npm install
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
+*(On Windows PowerShell with strict script execution policy, use `npm.cmd install` and `npm.cmd run dev`.)*
 
-## Keep the name
+Open the printed local URL (`http://localhost:5173`), press **Enter** to start playing, or select **LEVEL SELECT** and press **`U`** to unlock every realm immediately.
 
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+---
 
 ## Controls
 
 | Action | Keys |
 | :--- | :--- |
-| Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
-| Unlock all levels (Level Select) | `U` |
-| Tuning panel | `~` (backtick) |
-| Erase saved progress | `R` twice on the title screen |
+| Move Left / Right | `A` / `D` or `Left` / `Right` Arrow |
+| Jump | `Space`, `W`, `Z`, or `Up` Arrow |
+| **Echo Jump (Mid-Air Double Jump)** | Press `Jump` (`Space` / `W` / `Z` / `Up`) while airborne |
+| Menu Navigation & Confirm | Arrow Keys / `W` `A` `S` `D` + `Enter` or `Space` |
+| Toggle Audio Mute (SFX & Music) | `M` (persisted across sessions; also in Title **Settings**) |
+| Pause Game | `Esc` or `P` |
+| Restart Current Level | `R` |
+| **Unlock All Levels (Judge Shortcut)** | **`U`** on the **Level Select** screen |
+| Quick-Launch Unlocked Level | `1` – `5` on the **Level Select** screen |
+| Live Physics Tuning Panel | `~` (backtick) during gameplay |
+| Erase Saved Progress | Press `R` twice on Title Screen (or use Title **Settings**) |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+*Touch devices automatically display on-screen virtual movement and jump controls.*
 
-## Hackathon rules and judging
+---
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+## Levels & Campaign Progression
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+Completing any stage unlocks the next stage automatically and saves best score and coin records to `localStorage` (`decodify.save.v1`).
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+| ID | Level Name | Theme | Highlights, Secrets & Progression |
+| :---: | :--- | :---: | :--- |
+| **1-1** | **Forgotten Meadow** | `meadow` | Introductory emerald ruins teaching movement, variable-height jumping, springs, spike gaps, and enemy stomping. |
+| **1-2** | **The Toolkit** | `dusk` | Twilight ruins introducing NPC **Keeper**, moving platform lifts, spring chains, and multi-tier coin routes. |
+| **1-3** | **Crystal Caverns** | `cave` | Bioluminescent underground cavern featuring NPCs **Lyra** & **Orrin**, upper/lower branching paths, **3 hidden Code Shards**, and the first **Corrupted Guardian** ambush. |
+| **1-4** | **Corrupted Temple** | `dusk` | Vertical corrupted sanctum with NPC **Vesper**, high bell-tower secret vault, **3 hidden Code Shards**, moving lifts over spike pits, and **4 Corrupted Guardians**. |
+| **1-5** | **The Final Code** | `core` | Four-section finale at the Corrupted Core: NPC **Cipher**, **4 Disappearing Phase Platforms**, **2 Moving Corrupted Saws**, **3 hidden Code Shards**, the **3-Phase Code Guardian** boss arena, Core Seal purification, and the **`THE LOST CODE RESTORED`** ending screen. |
 
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
+---
 
-## What is in the box
+## Original Gameplay Mechanics & Entities
 
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+### 1. Echo Jump (`EchoPlayer` + `EchoJumpState`)
+- Extends `Player` via its `tryAirJump()` hook (`src/content/player.ts`, `src/entities/EchoJumpState.ts`).
+- Grants **one mid-air jump** (`0.92×` primary jump velocity) accompanied by a cyan holographic afterimage, expanding pulse ring, particle burst, synthesized chime, and live `ECHO ◆` HUD status indicator.
+- Automatically resets upon touching solid ground—and **recharges mid-air** whenever the player collects a **Code Shard**.
 
-## Project map
+### 2. Code Shards (`code.shard`)
+- Original diamond crystal collectible (`src/entities/CodeShard.ts`) hidden along high-skill platforming routes in Levels `1-3`, `1-4`, and `1-5` (`3` per stage).
+- Awards **`+100` bonus points**, recharges Echo Jump mid-air for chained aerial platforming, updates the HUD shard counter (`X/3`), and refreshes nearby NPC context.
+
+### 3. Corrupted Guardian (`enemy.guardian`)
+- Original armored sentinel (`src/entities/enemies/CorruptedGuardian.ts`, `GuardianBrain.ts`) extending `Enemy`.
+- Patrols platforms with ledge detection so it never walks blindly into pits; locks onto nearby players on the same elevation with a `!` telegraph pause before surging horizontally across the platform.
+- Protected by a crimson **Corruption Shield** requiring **2 stomps**: the first stomp shatters its armor (`+50` pts, brief stagger window) and increases patrol speed; the second stomp defeats it (`+200` pts).
+
+### 4. Disappearing Phase Platforms & Moving Corrupted Saws (`platform.disappearing`, `hazard.moving`)
+- **Disappearing Phase Platforms** (`src/entities/DisappearingPlatform.ts`): Holographic 2-tile bridges in Level 5 that enter a rapid cyan/violet warning flicker upon player contact (`~700 ms`), phase out completely (`~1500 ms`), and re-materialize cleanly.
+- **Moving Corrupted Saws** (`src/entities/MovingHazard.ts`): Rotating crimson-violet energy blades patrolling horizontal and vertical vectors across Echo Jump gauntlets.
+
+### 5. Final Boss: Code Guardian (`boss.codeGuardian`)
+- 6-HP, 3-phase final boss (`src/entities/enemies/CodeGuardian.ts`, `CodeGuardianBrain.ts`) guarding the Core Purification Beacon in Level 5:
+  - **Core Seal:** Locks the level's `Goal` beacon behind a crimson barrier while alive; defeating the boss shatters the seal and restores the beacon.
+  - **Phase 1 (HP 6–5):** Arena patrol (`74 px/s`) + telegraphed bidirectional **Ground Shockwaves**.
+  - **Phase 2 — Overclock (HP 4–3):** Faster movement (`106 px/s`) + telegraphed 2-orb **Aimed Energy Projectile Volleys** + faster shockwave cadence.
+  - **Phase 3 — Core Critical (HP 2–1):** High-speed movement (`136 px/s`) + **Combination Attacks** (simultaneous ground shockwaves and mid-air horizontal energy orbs) + telegraphed **Outer-Arena Floor Corruption** narrowing safe floor space.
+  - **Anti-Exploit Ward Shield:** Each stomp activates a visible `1100 ms` cyan ward shield and `520 ms` player bounce-grace window, preventing infinite pogo-stomp exploits while keeping tactical aerial combat fair.
+
+---
+
+## Optional AI Track: Adaptive NPC Dialogue & Offline Fallback
+
+### How It Works (`src/ai/dialogue.ts` + `src/ai/client.ts`)
+- On level start (and after collecting a Code Shard), `GameScene` triggers `hydrateLevelNpcs()` **asynchronously in the background**—never blocking scene initialization or the 60 FPS game loop.
+- Builds a compact context prompt incorporating the **NPC's name and personality** (`Keeper`, `Lyra`, `Orrin`, `Vesper`, `Cipher`), **current level & theme**, **detected level hazards/entities**, **player respawn count & remaining lives**, and **collected Code Shards**.
+- Sanitization (`sanitizeDialogueLines()`) strips markdown, speaker prefixes, quotes, code fences, and meta-commentary, rejecting malformed or overly short responses before updating the NPC (`setLines(lines, 'ai')`, indicated by a cyan **`✦ AI`** badge on the dialogue plaque).
+
+### Optional Local AI Setup (`.env.local`)
+No API keys are hardcoded anywhere in source code, and `.env.local` is gitignored. To enable live AI dialogue during `npm run dev`, copy `.env.example` to `.env.local`:
+
+**Option A — Local FreeLLMAPI Gateway (`http://localhost:3001`):**
+```dotenv
+VITE_AI_BASE_URL=/llm/v1
+VITE_AI_API_KEY=your-unified-key
+VITE_AI_MODEL=auto
+FREELLMAPI_URL=http://localhost:3001
+```
+
+**Option B — Any OpenAI-Compatible `/v1` Provider (e.g., Groq):**
+```dotenv
+VITE_AI_BASE_URL=/llm/v1
+VITE_AI_API_KEY=your-provider-api-key
+VITE_AI_MODEL=qwen/qwen3.8-27b
+FREELLMAPI_URL=https://api.groq.com/openai
+```
+
+### Offline Fallback Proof
+Gameplay is **100% independent of AI availability**:
+1. Every NPC in `1-2.json` through `1-5.json` ships with hand-authored, stage-specific dialogue lines loaded synchronously at spawn (`dialogueSource: 'fallback'`).
+2. `src/ai/client.ts` enforces a timeout and catches all network errors, CORS blocks, HTTP `4xx`/`5xx` statuses, and invalid responses, returning `null` without throwing.
+3. On any gateway failure, `src/ai/dialogue.ts` activates a `45 s` offline backoff cooldown (avoiding repeated requests against an unreachable port) and preserves authored lines seamlessly.
+4. In static production bundles (`npm run build` / `dist/`), `isAiGatewayConfigured()` automatically skips dev-only relative `/llm` proxy requests unless a real production gateway URL is configured—guaranteeing **zero 404 console errors** in offline static deployments.
+
+---
+
+## Project Structure
 
 ```text
 src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
+  main.ts                               Phaser 3 config & scene registration
+  types.ts                              Shared Phaser-free types (LevelDef, ThemeName, GameEvents)
+  ai/
+    client.ts                           OpenAI-compatible client (ask, askJson, askLines)
+    dialogue.ts                         Context-aware NPC prompt builder, sanitizer, cache & fallback
+  config/                               Canvas dimensions, depth layers, physics tuning, 4 realm themes
+  core/
+    EventBus.ts                         Typed cross-scene event bus
+    Registry.ts                         Data-driven entity factory registry
+    textures.ts                         Procedural pixel-art sprites & themed tilesets
+    background.ts                       Multi-layer parallax realm backgrounds & particles
+    animations.ts                       Hero, enemy, collectible & boss sprite animations
+    sfx.ts                              Procedural Web Audio synthesizer (SFX + realm music + mute)
+  content/
+    player.ts                           EchoPlayer subclass (Echo Jump + holographic VFX)
+    index.ts                            Built-in & custom entity registrations
+  entities/
+    Player.ts, EchoJumpState.ts         Platformer movement, coyote time, jump buffer, Echo Jump state
+    CodeShard.ts, Coin.ts, Goal.ts      Collectibles & Core Purification Beacon
+    Npc.ts                              RPG dialogue plaque with fallback & ✦ AI indicator
+    DisappearingPlatform.ts             Timed holographic phase platform
+    MovingHazard.ts, MovingPlatform.ts  Corrupted saw hazard & moving platform lift
+    Enemy.ts                            Base stompable enemy contract
+    enemies/
+      Walker.ts                         Basic patrol enemy
+      GuardianBrain.ts                  Phaser-free 2-stomp Corrupted Guardian state machine
+      CorruptedGuardian.ts              Armored charging sentinel entity
+      CodeGuardianBrain.ts              Phaser-free 3-phase Final Boss state machine
+      CodeGuardian.ts                   3-phase Final Boss entity & Core Seal controller
+  levels/
+    worlds.ts                           World & 5-level progression registry (1-1 through 1-5)
+    world1/1-1.json .. 1-5.json         5 validated level definitions
+  scenes/                               Boot/Title, LevelSelect, Game, HUD, Pause, Result/Victory
+  systems/                              InputManager, SaveManager, GameState, LevelManager
+  ui/                                   Button, TuningPanel (~), TouchControls
+  utils/                                Math helpers & level JSON validator
 scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  validate-levels.ts                    Validates all level JSON schemas, bounds & entity placements
+  verify-submission.ts                  Pre-submission gate (identity, secret scan, validate, tsc, test, build)
+tests/
+  unit/                                 7 Vitest suites (43 unit tests)
+  e2e/smoke.spec.ts                     Playwright browser smoke & progression test
 ```
 
-## Common tasks
+---
 
-| I want to... | Do this |
+## Scripts & Verification
+
+Run `npm run check` before submitting—it verifies the **Decodify** identity across `package.json`, `index.html`, `README.md`, and `BootScene.ts`, scans `src/` for hardcoded API keys, validates all 5 level JSONs, type-checks TypeScript, runs all 43 unit tests, and builds the production bundle.
+
+| Command | Description |
 | :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
+| `npm run dev` | Start Vite development server with hot reload & optional `/llm` AI proxy |
+| `npm run check` | Full submission gate: identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
+| `npm run validate` | Validate all 5 level JSON files (`0` errors, `0` warnings) |
+| `npm run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
+| `npm test` | Run all 43 Vitest unit tests across 7 test files |
+| `npm run build` | Type-check and build portable static bundle into `dist/` |
+| `npm run preview` | Preview the production `dist/` build locally |
+| `npm run test:e2e` | Run Playwright E2E suite (`npx playwright install chromium` once if needed) |
 
-## Scripts and submission check
+---
 
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
+## Credits & Licensing
 
-| Command | What it does |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
-
-## Deploying (optional)
-
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
-
-## Note for organizers and judges
-
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+- **Base Engine & Starter Architecture:** Official **Decodify** Phaser 3 + TypeScript Starter Kit (*Decode December Online Preliminary Hackathon*).
+- **Custom Visuals & Pixel Art:** 100% original procedural HTML5 Canvas pixel-art textures and parallax scenery generated at runtime in `src/core/textures.ts` and `src/core/background.ts` (plus starter kit example assets in `public/assets/`).
+- **Audio & Music:** 100% original real-time Web Audio API procedural chiptune compositions and synthesized sound effects authored in `src/core/sfx.ts` (zero external copyrighted audio files).
+- **Libraries:** [Phaser 3.90](https://phaser.io/) (MIT), TypeScript, Vite, Vitest, and Playwright.
