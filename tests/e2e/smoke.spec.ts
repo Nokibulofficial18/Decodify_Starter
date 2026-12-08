@@ -3,11 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * End-to-end smoke tests.
  *
- * They prove the built game boots, reaches a level, survives input, completes
- * a level, unlocks the next one, and starts it — all without a runtime error.
- *
- *   npx playwright install chromium
- *   npm run test:e2e
+ * They prove the built game boots to the redesigned Main Menu, starts gameplay
+ * via PLAY GAME (Enter), supports LEVEL SELECT + U judge unlock, survives
+ * movement input, and completes/unlocks levels with zero runtime errors.
  */
 
 function collectErrors(page: Page): string[] {
@@ -39,10 +37,7 @@ async function bootToTitle(page: Page): Promise<void> {
 async function bootToLevel(page: Page): Promise<void> {
   await bootToTitle(page);
 
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
-  expect(await activeScenes(page)).toContain('LevelSelect');
-
+  // Enter activates the default-focused PLAY GAME button -> Game + Hud
   await page.keyboard.press('Enter');
   await page.waitForTimeout(700);
 
@@ -51,7 +46,7 @@ async function bootToLevel(page: Page): Promise<void> {
   expect(scenes).toContain('Hud');
 }
 
-test('boots, starts 1-1, and survives movement input', async ({ page }) => {
+test('boots, starts 1-1 via PLAY GAME, and survives movement input', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);
 
@@ -64,13 +59,32 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
+test('Main Menu LEVEL SELECT option opens LevelSelect and preserves U unlock shortcut', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  expect(await activeScenes(page)).toContain('LevelSelect');
+
+  await page.keyboard.press('KeyU');
+  await page.waitForTimeout(300);
+
+  const unlocked = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('decodify.save.v1') ?? 'null');
+    return raw?.unlocked ?? [];
+  });
+  expect(unlocked).toEqual(['1-1', '1-2', '1-3', '1-4']);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
 test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);
 
-  // Move the player onto the goal instead of playing the whole level. This
-  // tests the completion -> save -> next-level path without a long input
-  // sequence that would be brittle.
   await page.evaluate(() => {
     const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
     const scene = game.scene.getScene('Game');

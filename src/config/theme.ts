@@ -1,33 +1,44 @@
 import type { Theme, ThemeName } from '@/types';
 
 /**
- * Visual themes. A level picks one with `"theme": "cave"`.
- *
- * Colours are plain numbers so you can pass them straight to Phaser.
- * Add a theme here and it is instantly usable in any level JSON.
+ * Pixel-art fantasy world themes:
+ *  - `meadow`: Forgotten Meadow — lush emerald flora, sunlit sky, ancient mossy ruins
+ *  - `cave`:   Crystal Caverns — deep sapphire cavern, glowing cyan & amethyst crystals
+ *  - `dusk`:   Corrupted Temple — dark royal-purple sanctum, magenta-crimson digital corruption
  */
 export const THEMES: Record<ThemeName, Theme> = {
-  // TODO(workshop): add your own theme here (challenge 7).
   meadow: {
-    sky: 0x7dc4e8,
-    hillFar: 0x9fd39a,
-    hillNear: 0x6fb56a,
-    cloud: 0xf6fbff,
-    accent: 0x3f8f4a,
+    sky: 0x5da9d6,
+    skyTop: 0x3b7fb5,
+    skyHorizon: 0x9be0cb,
+    hillFar: 0x4b8f6d,
+    hillNear: 0x2f6b4f,
+    cloud: 0xf4fff8,
+    accent: 0x7ee081,
+    glow: 0xffe680,
+    style: 'meadow',
   },
   cave: {
-    sky: 0x191a2b,
-    hillFar: 0x2b2d46,
-    hillNear: 0x3a3d5c,
-    cloud: 0x4b4e73,
-    accent: 0x8f7bd8,
+    sky: 0x111633,
+    skyTop: 0x090c1f,
+    skyHorizon: 0x232457,
+    hillFar: 0x1e2552,
+    hillNear: 0x2d2463,
+    cloud: 0x4d4c8a,
+    accent: 0x5ce1e6,
+    glow: 0xa855f7,
+    style: 'crystal',
   },
   dusk: {
-    sky: 0x3b2b57,
-    hillFar: 0x5b3f74,
-    hillNear: 0x7c4f7e,
-    cloud: 0xf0b8a8,
-    accent: 0xe38f5c,
+    sky: 0x1c1030,
+    skyTop: 0x0f071c,
+    skyHorizon: 0x3b1854,
+    hillFar: 0x2d1747,
+    hillNear: 0x421c5c,
+    cloud: 0x83387d,
+    accent: 0xf43f5e,
+    glow: 0xc084fc,
+    style: 'temple',
   },
 };
 

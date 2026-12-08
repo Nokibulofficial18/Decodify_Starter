@@ -4,10 +4,8 @@ import { TEX } from '@/core/textures';
 import type { GameScene } from '@/scenes/GameScene';
 
 /**
- * A collectible coin. Bobs gently, pops when collected.
- *
- * Coins live in `scene.groups.coins`, which the game scene overlaps against
- * the player. Add new collectibles the same way.
+ * A collectible golden rune coin. Bobs gently with a subtle coin-turn shimmer,
+ * and pops with a sparkle ring when collected.
  */
 export class Coin extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
@@ -20,19 +18,30 @@ export class Coin extends Phaser.Physics.Arcade.Image {
     scene.physics.add.existing(this);
 
     this.setDepth(DEPTH.items);
+    scene.groups.coins.add(this);
+
     this.body.setAllowGravity(false);
     this.body.setImmovable(true);
     this.body.setSize(18, 18);
     this.body.setOffset(3, 3);
 
-    scene.groups.coins.add(this);
+    const delay = Math.random() * 400;
 
-    // A tiny per-coin offset keeps a row of coins from bobbing in lockstep.
     scene.tweens.add({
       targets: this,
       y: y - 4,
       duration: 700,
-      delay: Math.random() * 400,
+      delay,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    scene.tweens.add({
+      targets: this,
+      scaleX: 0.72,
+      duration: 920,
+      delay,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
@@ -44,12 +53,29 @@ export class Coin extends Phaser.Physics.Arcade.Image {
     this.collected = true;
     this.body.enable = false;
     this.scene.tweens.killTweensOf(this);
+
+    const ring = this.scene.add
+      .ellipse(this.x, this.y, 14, 14)
+      .setStrokeStyle(2, 0xffe680, 0.85)
+      .setDepth(DEPTH.effects);
+
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 2,
+      alpha: 0,
+      duration: 210,
+      ease: 'Quad.easeOut',
+      onComplete: () => ring.destroy(),
+    });
+
     this.scene.tweens.add({
       targets: this,
-      y: this.y - 18,
+      y: this.y - 20,
       alpha: 0,
-      scale: 1.7,
+      scaleX: 1.65,
+      scaleY: 1.65,
       duration: 220,
+      ease: 'Back.easeIn',
       onComplete: () => this.destroy(),
     });
     return true;

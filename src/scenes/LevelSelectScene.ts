@@ -2,21 +2,29 @@ import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
+import { sfx } from '@/core/sfx';
 import { WORLDS, type World } from '@/levels/worlds';
-import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
-import type { LevelDef } from '@/types';
+import { save } from '@/systems/SaveManager';
+import type { LevelDef, ThemeName } from '@/types';
 
 interface Card {
   level: LevelDef;
   container: Phaser.GameObjects.Container;
   frame: Phaser.GameObjects.Rectangle;
+  accentColor: number;
   locked: boolean;
 }
 
+const REALM_BADGES: Record<ThemeName, { tag: string; color: number; bg: number }> = {
+  meadow: { tag: 'EMERALD GROVE', color: 0x7ee081, bg: 0x162923 },
+  cave: { tag: 'CRYSTAL DEPTHS', color: 0x5ce1e6, bg: 0x151c3b },
+  dusk: { tag: 'CORRUPTED SANCTUM', color: 0xc084fc, bg: 0x241538 },
+};
+
 /**
- * Level select. Shows every level in the world, greys out locked ones, and
- * starts the chosen level. Progression is read from the save file.
+ * Pixel-art Realm Selection screen. Preserves all progression rules and the
+ * mandatory `U` judge unlock-all shortcut.
  */
 export class LevelSelectScene extends Phaser.Scene {
   private cards: Card[] = [];
@@ -27,40 +35,47 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
+    this.cards = [];
+    const theme = resolveTheme('cave');
     createBackground(this, theme, GAME.WIDTH);
+    this.cameras.main.fadeIn(200, 8, 10, 22);
 
     this.add
-      .text(GAME.WIDTH / 2, 64, 'Choose a Level', {
+      .text(GAME.WIDTH / 2, 62, 'Select a Realm', {
         fontFamily: GAME.FONT,
         fontSize: '42px',
         fontStyle: 'bold',
         color: '#ffffff',
-        stroke: '#1b2430',
+        stroke: '#0d1124',
         strokeThickness: 8,
       })
       .setOrigin(0.5);
 
     this.add
-      .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
+      .text(GAME.WIDTH / 2, 106, 'Purify each realm beacon to unlock the path forward', {
         fontFamily: GAME.FONT,
         fontSize: '16px',
-        color: '#e6f0ff',
+        color: '#dbe7ff',
+        stroke: '#090c18',
+        strokeThickness: 3,
       })
       .setOrigin(0.5);
 
     let worldIndex = 0;
     for (const world of WORLDS) {
       this.add
-        .text(GAME.WIDTH / 2, 168 + worldIndex * 210, world.name, {
+        .text(GAME.WIDTH / 2, 162 + worldIndex * 210, `◆  ${world.name.toUpperCase()}  ◆`, {
           fontFamily: GAME.MONO,
           fontSize: '14px',
-          color: '#ffe9a8',
+          fontStyle: 'bold',
+          color: '#ffd166',
+          stroke: '#090c18',
+          strokeThickness: 3,
         })
         .setOrigin(0.5);
 
       world.levels.forEach((level, localIndex) => {
-        this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
+        this.createCard(world, level, localIndex, 162 + worldIndex * 210 + 114);
       });
       worldIndex += 1;
     }
@@ -68,9 +83,15 @@ export class LevelSelectScene extends Phaser.Scene {
     this.add
       .text(
         GAME.WIDTH / 2,
-        GAME.HEIGHT - 34,
-        '← →  select        ENTER  play        1-9  quick play        U  unlock all        ESC  back',
-        { fontFamily: GAME.MONO, fontSize: '13px', color: '#dbe7ff' },
+        GAME.HEIGHT - 32,
+        '← → select     ENTER play     1-9 quick play     U unlock all     M mute     ESC title',
+        {
+          fontFamily: GAME.MONO,
+          fontSize: '12px',
+          color: '#dbe7ff',
+          stroke: '#090c18',
+          strokeThickness: 3,
+        },
       )
       .setOrigin(0.5);
 
@@ -78,9 +99,13 @@ export class LevelSelectScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-LEFT', () => this.move(-1));
     this.input.keyboard?.on('keydown-RIGHT', () => this.move(1));
+    this.input.keyboard?.on('keydown-A', () => this.move(-1));
+    this.input.keyboard?.on('keydown-D', () => this.move(1));
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
+    this.input.keyboard?.on('keydown-M', () => sfx.toggleMute());
     this.input.keyboard?.on('keydown-U', () => {
+      sfx.play('shard');
       save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
       this.scene.restart();
     });
@@ -100,52 +125,82 @@ export class LevelSelectScene extends Phaser.Scene {
     const unlocked = save.isUnlocked(level.id);
     const compact = world.levels.length > 3;
     const width = compact ? 204 : 230;
-    const height = 168;
+    const height = 178;
     const gap = compact ? 22 : 34;
     const total = world.levels.length * width + (world.levels.length - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
-    const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);
-    frame.setStrokeStyle(2, 0xffffff, 0.2);
+    const badgeInfo = REALM_BADGES[level.theme ?? 'meadow'] ?? REALM_BADGES.meadow;
+
+    const shadow = this.add
+      .rectangle(0, 3, width + 6, height + 6, 0x070a14, 0.95)
+      .setOrigin(0.5);
+    const frame = this.add
+      .rectangle(0, 0, width, height, unlocked ? badgeInfo.bg : 0x131826, 0.95)
+      .setOrigin(0.5);
+    frame.setStrokeStyle(2, badgeInfo.color, unlocked ? 0.45 : 0.18);
+
+    const crestBar = this.add
+      .rectangle(0, -height / 2 + 16, width - 8, 22, 0x090d1c, 0.75)
+      .setOrigin(0.5);
 
     const number = this.add
-      .text(0, -height / 2 + 8, level.id, {
+      .text(0, -height / 2 + 16, `${level.id} · ${badgeInfo.tag}`, {
         fontFamily: GAME.MONO,
-        fontSize: '13px',
-        color: '#9fb4cc',
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: unlocked ? '#ffe9a8' : '#64748b',
       })
-      .setOrigin(0.5, 0);
+      .setOrigin(0.5);
 
     const name = this.add
-      .text(0, -22, level.name, {
+      .text(0, -18, level.name, {
         fontFamily: GAME.FONT,
-        fontSize: '22px',
-        color: unlocked ? '#ffffff' : '#7d8ea6',
+        fontSize: '21px',
+        fontStyle: 'bold',
+        color: unlocked ? '#ffffff' : '#6e8098',
         align: 'center',
-        wordWrap: { width: width - 30 },
+        stroke: '#090c18',
+        strokeThickness: 3,
+        wordWrap: { width: width - 24 },
       })
       .setOrigin(0.5);
 
     const best = save.bestFor(level.id);
+    const shardTotal = (level.objects ?? []).filter((o) => o.type === 'code.shard').length;
+    const subInfo = best
+      ? `BEST ${best.coins}c · ${best.score} pts`
+      : shardTotal > 0
+        ? `${shardTotal} Code Shards hidden`
+        : 'Uncharted realm';
+
     const stats = this.add
-      .text(0, 34, best ? `best  ${best.coins} coins  ·  ${best.score} pts` : 'not played yet', {
+      .text(0, 32, subInfo, {
         fontFamily: GAME.MONO,
-        fontSize: '12px',
-        color: '#b9c9dd',
+        fontSize: '11px',
+        color: '#cbd5e1',
         align: 'center',
       })
       .setOrigin(0.5);
 
     const badge = this.add
-      .text(0, height / 2 - 26, unlocked ? 'PLAY' : 'LOCKED', {
-        fontFamily: GAME.FONT,
-        fontSize: '14px',
+      .text(0, height / 2 - 24, unlocked ? '▸ ENTER REALM' : '◆ SEALED', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
         fontStyle: 'bold',
         color: unlocked ? '#7ef2d0' : '#c98a8a',
       })
       .setOrigin(0.5);
 
-    const container = this.add.container(x, y, [frame, number, name, stats, badge]);
+    const container = this.add.container(x, y, [
+      shadow,
+      frame,
+      crestBar,
+      number,
+      name,
+      stats,
+      badge,
+    ]);
     container.setSize(width, height);
     container.setInteractive({ useHandCursor: true });
 
@@ -156,16 +211,29 @@ export class LevelSelectScene extends Phaser.Scene {
       this.startSelected();
     });
 
-    this.cards.push({ level, container, frame, locked: !unlocked });
+    this.cards.push({
+      level,
+      container,
+      frame,
+      accentColor: badgeInfo.color,
+      locked: !unlocked,
+    });
   }
 
   private select(index: number): void {
     if (this.cards.length === 0) return;
+    const prev = this.selected;
     this.selected = (index + this.cards.length) % this.cards.length;
+    if (prev !== this.selected) sfx.play('ui');
+
     this.cards.forEach((card, i) => {
       const active = i === this.selected;
-      card.frame.setStrokeStyle(active ? 3 : 2, active ? 0xffd166 : 0xffffff, active ? 0.95 : 0.2);
-      card.frame.setFillStyle(active ? 0x1f2d40 : 0x16202e, 0.94);
+      card.frame.setStrokeStyle(
+        active ? 3 : 2,
+        active ? 0xffd166 : card.accentColor,
+        active ? 1 : 0.35,
+      );
+      card.container.setScale(active ? 1.03 : 1);
     });
   }
 
@@ -178,10 +246,12 @@ export class LevelSelectScene extends Phaser.Scene {
     if (!card) return;
 
     if (card.locked) {
+      sfx.play('hurt');
       this.cameras.main.shake(120, 0.004);
       return;
     }
 
+    sfx.play('ui');
     gameState.startRun(card.level.id);
     this.scene.start(SCENES.GAME, { levelId: card.level.id });
   }

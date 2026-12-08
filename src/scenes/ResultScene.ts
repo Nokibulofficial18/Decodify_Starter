@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
+import { resolveTheme } from '@/config/theme';
+import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
@@ -22,10 +24,19 @@ export class ResultScene extends Phaser.Scene {
     const next = nextLevel(data.levelId);
     const best = save.bestFor(data.levelId);
 
+    const theme = resolveTheme(level?.theme);
+    createBackground(this, theme, GAME.WIDTH);
+    this.cameras.main.fadeIn(220, 8, 10, 22);
+
     this.add
-      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, complete ? 0x10251c : 0x26141a, 0.92)
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, complete ? 0x091a16 : 0x1e0d16, 0.8)
       .setOrigin(0)
-      .setDepth(DEPTH.background);
+      .setDepth(DEPTH.background + 2);
+
+    this.add
+      .rectangle(GAME.WIDTH / 2, 272, 460, 412, 0x11172e, 0.94)
+      .setStrokeStyle(2, complete ? 0x7ef2d0 : 0xff6b8b, 0.75)
+      .setDepth(DEPTH.overlay - 1);
 
     this.add
       .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { resolveTheme } from '@/config/theme';
 import { bus } from '@/core/EventBus';
+import { sfx } from '@/core/sfx';
 import { EchoJumpState } from '@/entities/EchoJumpState';
 import { GuardianBrain } from '@/entities/enemies/GuardianBrain';
 import { allLevels } from '@/levels/worlds';
@@ -202,5 +204,24 @@ describe('New levels integrate Code Shards and Corrupted Guardians cleanly', () 
       expect(types.has('code.shard')).toBe(true);
       expect(types.has('enemy.guardian')).toBe(true);
     }
+  });
+
+  it('resolves distinct pixel-art fantasy realm themes and keeps audio safe in headless environments', () => {
+    expect(resolveTheme('meadow').style).toBe('meadow');
+    expect(resolveTheme('cave').style).toBe('crystal');
+    expect(resolveTheme('dusk').style).toBe('temple');
+
+    const mutedEvents: boolean[] = [];
+    const off = bus.on('audio:muted', ({ muted }) => mutedEvents.push(muted));
+
+    // Safe no-ops when Web Audio is absent in Node
+    expect(() => sfx.play('jump')).not.toThrow();
+    expect(() => sfx.startMusic('cave')).not.toThrow();
+
+    const toggled = sfx.toggleMute();
+    expect(mutedEvents).toEqual([toggled]);
+    sfx.toggleMute();
+    off();
+    sfx.stopMusic();
   });
 });

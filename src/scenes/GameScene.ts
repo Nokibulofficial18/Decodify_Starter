@@ -5,6 +5,7 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
+import { sfx } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer, EchoPlayer } from '@/content/player';
 import type { CodeShard } from '@/entities/CodeShard';
@@ -78,6 +79,7 @@ export class GameScene extends Phaser.Scene {
 
     const theme = resolveTheme(def.theme);
     createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE);
+    sfx.startMusic(def.theme ?? 'meadow');
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
@@ -197,18 +199,23 @@ export class GameScene extends Phaser.Scene {
       if (!this.tuning) this.tuning = new TuningPanel(this);
       this.tuning.toggle();
     });
+    this.input.keyboard?.on('keydown-M', () => {
+      sfx.toggleMute();
+    });
   }
 
   /* ------------------------------------------------------- interaction */
 
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
+    sfx.play('coin');
     gameState.addCoin();
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
   private handleShard(shard: CodeShard): void {
     if (!shard.collect()) return;
+    sfx.play('shard');
     gameState.addShard(shard.bonusPoints);
 
     const recharged =
@@ -239,6 +246,7 @@ export class GameScene extends Phaser.Scene {
       player.bounce();
 
       if (outcome === 'damaged') {
+        sfx.play('armorBreak');
         gameState.addScore(50);
         this.burst(enemy.x, enemy.y - 6, 0xff4d79, 10);
         this.floatingText(enemy.x, enemy.y - 20, 'SHIELD BROKEN +50', '#ff8ba5');
@@ -246,6 +254,7 @@ export class GameScene extends Phaser.Scene {
         return;
       }
 
+      sfx.play('stomp');
       gameState.addScore(enemy.points);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
@@ -262,6 +271,7 @@ export class GameScene extends Phaser.Scene {
     const player = this.player;
     // Only launch when not already travelling upward: avoids re-triggering.
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
+    sfx.play('spring');
     spring.trigger();
     player.springBounce();
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
@@ -310,8 +320,29 @@ export class GameScene extends Phaser.Scene {
       lives: gameState.lives,
     });
 
+    sfx.stopMusic();
+    sfx.play('win');
+
+    // Beacon purification wave + celebratory rune burst
+    const wave = this.add
+      .ellipse(this.player.x, this.player.y - 12, 24, 24)
+      .setStrokeStyle(3, 0x7ef2d0, 0.95)
+      .setDepth(DEPTH.effects);
+    this.tweens.add({
+      targets: wave,
+      scale: 4.5,
+      alpha: 0,
+      duration: 420,
+      ease: 'Cubic.easeOut',
+      onComplete: () => wave.destroy(),
+    });
+
     this.burst(this.player.x, this.player.y - 24, 0x7ef2d0, 18);
-    this.cameras.main.flash(180, 255, 255, 255);
+    this.burst(this.player.x, this.player.y - 24, 0xffd166, 10);
+    this.cameras.main.flash(180, 210, 255, 245);
+    this.time.delayedCall(260, () => {
+      this.cameras.main.fadeOut(270, 10, 14, 26);
+    });
 
     this.time.delayedCall(550, () => this.finishRun('complete'));
   }

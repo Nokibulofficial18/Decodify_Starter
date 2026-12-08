@@ -1,6 +1,7 @@
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { bus } from '@/core/EventBus';
+import { sfx } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { EchoJumpState } from '@/entities/EchoJumpState';
 import { Player } from '@/entities/Player';
@@ -64,6 +65,7 @@ export class EchoPlayer extends Player {
     if (!this.echo.tryConsume()) return false;
 
     this.body.setVelocityY(-TUNING.jumpVelocity * TUNING.echoJumpMultiplier);
+    sfx.play('echoJump');
     bus.emit('echo:changed', { available: this.echo.available });
     this.spawnEchoEffect();
     return true;
