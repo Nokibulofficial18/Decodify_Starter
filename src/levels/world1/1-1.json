@@ -35,18 +35,30 @@
   ],
   "objects": [
     {
+      "type": "npc.keeper",
+      "x": 5,
+      "y": 14,
+      "name": "Elder Moss",
+      "personality": "warm, wise meadow guardian welcoming the hero at the edge of the Forgotten Meadow and teaching Echo Jump and enemy stomping",
+      "lines": [
+        "Welcome, traveler! Corruption stirs beyond this Forgotten Meadow.",
+        "Press Jump again in mid-air to trigger your Echo Jump across wide chasms!",
+        "Land on top of patrolling foes to stomp them and reach the realm beacon ahead."
+      ]
+    },
+    {
       "type": "coin",
-      "x": 4,
+      "x": 7,
       "y": 14
     },
     {
       "type": "coin",
-      "x": 6,
+      "x": 9,
       "y": 14
     },
     {
       "type": "coin",
-      "x": 8,
+      "x": 11,
       "y": 14
     },
     {
@@ -136,7 +148,7 @@
     },
     {
       "type": "enemy.walker",
-      "x": 12,
+      "x": 16,
       "y": 14
     },
     {

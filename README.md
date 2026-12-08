@@ -68,7 +68,7 @@ Completing any stage unlocks the next stage automatically and saves best score a
 
 | ID | Level Name | Theme | Highlights, Secrets & Progression |
 | :---: | :--- | :---: | :--- |
-| **1-1** | **Forgotten Meadow** | `meadow` | Introductory emerald ruins teaching movement, variable-height jumping, springs, spike gaps, and enemy stomping. |
+| **1-1** | **Forgotten Meadow** | `meadow` | Introductory emerald ruins with NPC **Elder Moss**, teaching movement, Echo Jump, springs, spike gaps, and enemy stomping. |
 | **1-2** | **The Toolkit** | `dusk` | Twilight ruins introducing NPC **Keeper**, moving platform lifts, spring chains, and multi-tier coin routes. |
 | **1-3** | **Crystal Caverns** | `cave` | Bioluminescent underground cavern featuring NPCs **Lyra** & **Orrin**, upper/lower branching paths, **3 hidden Code Shards**, and the first **Corrupted Guardian** ambush. |
 | **1-4** | **Corrupted Temple** | `dusk` | Vertical corrupted sanctum with NPC **Vesper**, high bell-tower secret vault, **3 hidden Code Shards**, moving lifts over spike pits, and **4 Corrupted Guardians**. |
@@ -110,7 +110,7 @@ Completing any stage unlocks the next stage automatically and saves best score a
 
 ### How It Works (`src/ai/dialogue.ts` + `src/ai/client.ts`)
 - On level start (and after collecting a Code Shard), `GameScene` triggers `hydrateLevelNpcs()` **asynchronously in the background**—never blocking scene initialization or the 60 FPS game loop.
-- Builds a compact context prompt incorporating the **NPC's name and personality** (`Keeper`, `Lyra`, `Orrin`, `Vesper`, `Cipher`), **current level & theme**, **detected level hazards/entities**, **player respawn count & remaining lives**, and **collected Code Shards**.
+- Builds a compact context prompt incorporating the **NPC's name and personality** (`Elder Moss`, `Keeper`, `Lyra`, `Orrin`, `Vesper`, `Cipher`), **current level & theme**, **detected level hazards/entities**, **player respawn count & remaining lives**, and **collected Code Shards**.
 - Sanitization (`sanitizeDialogueLines()`) strips markdown, speaker prefixes, quotes, code fences, and meta-commentary, rejecting malformed or overly short responses before updating the NPC (`setLines(lines, 'ai')`, indicated by a cyan **`✦ AI`** badge on the dialogue plaque).
 
 ### Optional Local AI Setup (`.env.local`)
@@ -134,7 +134,7 @@ FREELLMAPI_URL=https://api.groq.com/openai
 
 ### Offline Fallback Proof
 Gameplay is **100% independent of AI availability**:
-1. Every NPC in `1-2.json` through `1-5.json` ships with hand-authored, stage-specific dialogue lines loaded synchronously at spawn (`dialogueSource: 'fallback'`).
+1. Every NPC across all 5 levels (`1-1.json` through `1-5.json`) ships with hand-authored, stage-specific dialogue lines loaded synchronously at spawn (`dialogueSource: 'fallback'`).
 2. `src/ai/client.ts` enforces a timeout and catches all network errors, CORS blocks, HTTP `4xx`/`5xx` statuses, and invalid responses, returning `null` without throwing.
 3. On any gateway failure, `src/ai/dialogue.ts` activates a `45 s` offline backoff cooldown (avoiding repeated requests against an unreachable port) and preserves authored lines seamlessly.
 4. In static production bundles (`npm run build` / `dist/`), `isAiGatewayConfigured()` automatically skips dev-only relative `/llm` proxy requests unless a real production gateway URL is configured—guaranteeing **zero 404 console errors** in offline static deployments.

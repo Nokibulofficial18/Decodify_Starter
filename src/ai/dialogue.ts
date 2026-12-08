@@ -42,6 +42,8 @@ export interface NpcDialogueContext {
 export type LineRequester = (prompt: string, options?: AskOptions) => Promise<string[] | null>;
 
 const BUILTIN_PERSONALITIES: Record<string, string> = {
+  'elder moss':
+    'warm, wise meadow guardian welcoming the hero to the Forgotten Meadow and teaching Echo Jump and stomping',
   keeper: 'cheerful workshop tinkerer who maintains springs, moving platforms, and contraptions',
   lyra: 'curious crystal geologist and signal tracker studying glowing Code Shards in deep caves',
   orrin: 'pragmatic, dry-witted rift scout stationed past the subterranean chasm to guide explorers',
