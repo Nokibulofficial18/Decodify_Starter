@@ -30,6 +30,7 @@ export interface WorldGroups {
   npcs: Phaser.Physics.Arcade.StaticGroup;
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
+  projectiles: Phaser.Physics.Arcade.Group;
   platforms: Phaser.Physics.Arcade.Group;
 }
 
@@ -88,6 +89,7 @@ export class GameScene extends Phaser.Scene {
       npcs: this.physics.add.staticGroup(),
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
+      projectiles: this.physics.add.group({ allowGravity: false }),
       platforms: this.physics.add.group({ allowGravity: false }),
     };
 
@@ -174,6 +176,11 @@ export class GameScene extends Phaser.Scene {
       this.killPlayer();
     });
 
+    this.physics.add.overlap(this.player, this.groups.projectiles, (_p, object) => {
+      const source = object as Phaser.GameObjects.GameObject & { x?: number };
+      this.damagePlayer(source.x ?? this.player.x);
+    });
+
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
       this.handleSpring(object as Spring);
     });
@@ -237,7 +244,7 @@ export class GameScene extends Phaser.Scene {
 
     const player = this.player;
     const now = this.time.now;
-    const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
+    const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 22;
 
     if (stomping) {
       const outcome = enemy.onStomped(now);
@@ -249,7 +256,7 @@ export class GameScene extends Phaser.Scene {
         sfx.play('armorBreak');
         gameState.addScore(50);
         this.burst(enemy.x, enemy.y - 6, 0xff4d79, 10);
-        this.floatingText(enemy.x, enemy.y - 20, 'SHIELD BROKEN +50', '#ff8ba5');
+        this.floatingText(enemy.x, enemy.y - 20, 'CORE HIT +50', '#ff8ba5');
         this.cameras.main.shake(85, 0.0045);
         return;
       }
@@ -257,13 +264,23 @@ export class GameScene extends Phaser.Scene {
       sfx.play('stomp');
       gameState.addScore(enemy.points);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
+      if (enemy.points >= 500) {
+        this.floatingText(enemy.x, enemy.y - 24, `BOSS DEFEATED +${enemy.points}!`, '#ffc857');
+      }
       this.cameras.main.shake(70, 0.0035);
       return;
     }
 
     if (!enemy.canHurtPlayer(now)) return;
-    if (!player.hurt(enemy.x, now)) return;
-    this.burst(player.x, player.y, 0xff6b6b, 5);
+    this.damagePlayer(enemy.x);
+  }
+
+  /** Apply 1 heart of knockback damage (respecting player invulnerability frames). */
+  damagePlayer(fromX: number): void {
+    if (this.finished || this.dying) return;
+    if (!this.player.hurt(fromX, this.time.now)) return;
+    this.burst(this.player.x, this.player.y, 0xff6b6b, 5);
+    this.cameras.main.shake(95, 0.005);
     if (!gameState.loseLife()) this.gameOver();
   }
 

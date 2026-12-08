@@ -1020,21 +1020,29 @@ export class TitleScene extends Phaser.Scene {
   /* ------------------------------------------- 7. Input & Scene Navigation */
 
   private bindKeyboard(): void {
-    this.input.keyboard?.on('keydown-UP', () => {
-      if (!this.settingsOpen && !this.transitioning) this.focusMenu(this.selectedIndex - 1, true);
-    });
-    this.input.keyboard?.on('keydown-W', () => {
-      if (!this.settingsOpen && !this.transitioning) this.focusMenu(this.selectedIndex - 1, true);
-    });
-    this.input.keyboard?.on('keydown-DOWN', () => {
-      if (!this.settingsOpen && !this.transitioning) this.focusMenu(this.selectedIndex + 1, true);
-    });
-    this.input.keyboard?.on('keydown-S', () => {
-      if (!this.settingsOpen && !this.transitioning) this.focusMenu(this.selectedIndex + 1, true);
-    });
+    // Note: InputManager calls preventDefault() on movement/jump keys on window,
+    // which causes Phaser's KeyboardPlugin to skip them. A scene-scoped window
+    // listener guarantees ↑/↓/W/S/Space menu navigation always works reliably.
+    const onWindowKey = (event: KeyboardEvent) => {
+      if (event.repeat || !this.scene.isActive()) return;
+      if (event.code === 'ArrowUp' || event.code === 'KeyW') {
+        if (!this.settingsOpen && !this.transitioning) {
+          this.focusMenu(this.selectedIndex - 1, true);
+        }
+      } else if (event.code === 'ArrowDown' || event.code === 'KeyS') {
+        if (!this.settingsOpen && !this.transitioning) {
+          this.focusMenu(this.selectedIndex + 1, true);
+        }
+      } else if (event.code === 'Space') {
+        this.activateFocused();
+      }
+    };
+
+    window.addEventListener('keydown', onWindowKey);
+    this.events.once('shutdown', () => window.removeEventListener('keydown', onWindowKey));
+    this.events.once('destroy', () => window.removeEventListener('keydown', onWindowKey));
 
     this.input.keyboard?.on('keydown-ENTER', () => this.activateFocused());
-    this.input.keyboard?.on('keydown-SPACE', () => this.activateFocused());
 
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.settingsOpen) this.closeSettingsModal();

@@ -26,6 +26,9 @@ export class HudScene extends Phaser.Scene {
   private toastBg!: Phaser.GameObjects.Rectangle;
   private toastBorder!: Phaser.GameObjects.Rectangle;
   private toastText!: Phaser.GameObjects.Text;
+  private bossBarContainer?: Phaser.GameObjects.Container;
+  private bossTitleText?: Phaser.GameObjects.Text;
+  private bossFillBar?: Phaser.GameObjects.Rectangle;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
@@ -201,6 +204,7 @@ export class HudScene extends Phaser.Scene {
         this.refreshStats();
         this.punchTarget(this.livesText, 1, 1.22);
       }),
+      bus.on('boss:health', (payload) => this.refreshBossBar(payload)),
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
@@ -314,6 +318,63 @@ export class HudScene extends Phaser.Scene {
     this.muteText
       .setText(muted ? '♪OFF' : '♪ON')
       .setColor(muted ? '#94a3b8' : '#ffe9a8');
+  }
+
+  private refreshBossBar(payload: {
+    name: string;
+    hp: number;
+    maxHp: number;
+    phase: 1 | 2 | 3;
+    active: boolean;
+  }): void {
+    if (!payload.active || payload.hp <= 0) {
+      if (this.bossBarContainer) {
+        const bar = this.bossBarContainer;
+        this.bossBarContainer = undefined;
+        this.tweens.add({
+          targets: bar,
+          alpha: 0,
+          duration: 280,
+          onComplete: () => bar.destroy(),
+        });
+      }
+      return;
+    }
+
+    const barW = 290;
+    if (!this.bossBarContainer) {
+      const bg = this.add
+        .rectangle(0, 0, barW + 24, 38, 0x0b0e1f, 0.92)
+        .setStrokeStyle(2, 0xa855f7, 0.9);
+      const track = this.add
+        .rectangle(-barW / 2, 7, barW, 10, 0x1e1b38, 1)
+        .setOrigin(0, 0.5);
+      this.bossFillBar = this.add
+        .rectangle(-barW / 2, 7, barW, 10, 0xf43f5e, 1)
+        .setOrigin(0, 0.5);
+      this.bossTitleText = this.add
+        .text(0, -8, '', {
+          fontFamily: GAME.MONO,
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: '#ffc857',
+        })
+        .setOrigin(0.5);
+
+      this.bossBarContainer = this.add
+        .container(GAME.WIDTH / 2, 68, [bg, track, this.bossFillBar, this.bossTitleText])
+        .setScrollFactor(0)
+        .setDepth(DEPTH.hud);
+    }
+
+    const ratio = Phaser.Math.Clamp(payload.hp / Math.max(1, payload.maxHp), 0, 1);
+    const phaseColor =
+      payload.phase === 1 ? 0x56d9e8 : payload.phase === 2 ? 0xc084fc : 0xf43f5e;
+    this.bossTitleText?.setText(
+      `☠ ${payload.name} · PHASE ${payload.phase} (${payload.hp}/${payload.maxHp})`,
+    );
+    this.bossFillBar?.setFillStyle(phaseColor, 1);
+    this.bossFillBar?.setDisplaySize(Math.max(4, barW * ratio), 10);
   }
 
   private punchTarget(

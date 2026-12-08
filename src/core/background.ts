@@ -68,6 +68,25 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
     skyLayer.fillStyle(0x7ef2d0, 0.5);
     skyLayer.fillTriangle(orbX, orbY - 26, orbX + 20, orbY, orbX - 20, orbY);
     skyLayer.fillTriangle(orbX, orbY + 26, orbX + 20, orbY, orbX - 20, orbY);
+  } else if (style === 'core') {
+    // Corrupted Core glowing singularity portal in the fortress sky
+    skyLayer.fillStyle(0xa855f7, 0.16);
+    skyLayer.fillCircle(orbX, orbY, 92);
+    skyLayer.fillStyle(0x56d9e8, 0.22);
+    skyLayer.fillCircle(orbX, orbY, 64);
+    skyLayer.fillStyle(0x070412, 0.96);
+    skyLayer.fillCircle(orbX, orbY, 42);
+    skyLayer.lineStyle(2, 0x56d9e8, 0.75);
+    skyLayer.strokeCircle(orbX, orbY, 48);
+    skyLayer.lineStyle(2, 0xa855f7, 0.65);
+    skyLayer.strokeCircle(orbX, orbY, 68);
+    // Orbiting digital data shards
+    skyLayer.fillStyle(0x56d9e8, 0.85);
+    skyLayer.fillRect(orbX - 58, orbY - 6, 8, 8);
+    skyLayer.fillRect(orbX + 52, orbY + 4, 8, 8);
+    skyLayer.fillStyle(0xa855f7, 0.85);
+    skyLayer.fillRect(orbX - 6, orbY - 60, 7, 7);
+    skyLayer.fillRect(orbX + 2, orbY + 54, 7, 7);
   } else {
     // Corrupted Temple eclipsed rune moon
     skyLayer.fillStyle(0xf43f5e, 0.22);
@@ -125,6 +144,20 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
       const topH = 45 + Math.floor(farRand() * 65);
       far.fillTriangle(x - 50, 0, x + 20, topH, x + 85, 0);
     }
+  } else if (style === 'core') {
+    // Towering dark digital fortress citadel & glowing energy portals
+    far.fillStyle(theme.hillFar, 1);
+    for (let x = -40; x < farWidth + 220; x += 140) {
+      const h = 185 + Math.floor(farRand() * 95);
+      far.fillRect(x - 36, GAME.HEIGHT - h, 72, h);
+      far.fillRect(x - 18, GAME.HEIGHT - h - 24, 36, 24);
+      // Glowing cyan & violet circuit conduits along fortress towers
+      far.fillStyle(0x56d9e8, 0.42);
+      far.fillRect(x - 2, GAME.HEIGHT - h + 16, 4, h - 40);
+      far.fillStyle(0xa855f7, 0.38);
+      far.fillRect(x - 20, GAME.HEIGHT - h + 42, 40, 3);
+      far.fillStyle(theme.hillFar, 1);
+    }
   } else {
     // Corrupted Temple broken obelisks & arches
     far.fillStyle(theme.hillFar, 1);
@@ -174,6 +207,23 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
       near.fillTriangle(cx - 6, cy + 20, cx, cy - 18, cx + 6, cy + 20);
       near.fillStyle(theme.hillNear, 1);
     }
+  } else if (style === 'core') {
+    // Ancient digital structures & glowing portal arches
+    near.fillStyle(theme.hillNear, 1);
+    for (let x = 20; x < nearWidth + 240; x += 210) {
+      near.fillRect(x - 84, GAME.HEIGHT - 84, 168, 90);
+      near.fillRect(x - 52, GAME.HEIGHT - 168, 20, 88);
+      near.fillRect(x + 32, GAME.HEIGHT - 168, 20, 88);
+      near.fillRect(x - 56, GAME.HEIGHT - 178, 112, 14);
+      // Glowing portal core inside archway
+      near.fillStyle(0x56d9e8, 0.22);
+      near.fillRect(x - 28, GAME.HEIGHT - 160, 56, 76);
+      near.fillStyle(0xa855f7, 0.55);
+      near.fillRect(x - 6, GAME.HEIGHT - 196, 12, 10);
+      near.fillStyle(0x56d9e8, 0.65);
+      near.fillRect(x + 62, GAME.HEIGHT - 134, 7, 7);
+      near.fillStyle(theme.hillNear, 1);
+    }
   } else {
     // Corrupted Temple pillars & floating digital corruption cubes
     near.fillStyle(theme.hillNear, 1);
@@ -197,7 +247,9 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
         ? [0xffe680, 0xb7f0c8]
         : style === 'crystal'
           ? [0x5ce1e6, 0xc084fc, 0x7ef2d0]
-          : [0xf43f5e, 0xa855f7, 0xff8ba5];
+          : style === 'core'
+            ? [0x56d9e8, 0xa855f7, 0xf43f5e]
+            : [0xf43f5e, 0xa855f7, 0xff8ba5];
 
     const motes = scene.add.particles(0, 0, TEX.particle, {
       x: { min: 0, max: GAME.WIDTH },

@@ -36,6 +36,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     5,
     -1,
   );
+
+  create(
+    scene,
+    'code-guardian-idle',
+    [
+      { key: TEX.codeGuardian, frame: 0 },
+      { key: TEX.codeGuardian, frame: 1 },
+    ],
+    5,
+    -1,
+  );
 }
 
 function create(

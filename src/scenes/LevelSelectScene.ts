@@ -20,6 +20,7 @@ const REALM_BADGES: Record<ThemeName, { tag: string; color: number; bg: number }
   meadow: { tag: 'EMERALD GROVE', color: 0x7ee081, bg: 0x162923 },
   cave: { tag: 'CRYSTAL DEPTHS', color: 0x5ce1e6, bg: 0x151c3b },
   dusk: { tag: 'CORRUPTED SANCTUM', color: 0xc084fc, bg: 0x241538 },
+  core: { tag: 'CORRUPTED CORE', color: 0x56d9e8, bg: 0x190d30 },
 };
 
 /**
@@ -97,12 +98,17 @@ export class LevelSelectScene extends Phaser.Scene {
 
     this.select(0);
 
-    this.input.keyboard?.on('keydown-LEFT', () => this.move(-1));
-    this.input.keyboard?.on('keydown-RIGHT', () => this.move(1));
-    this.input.keyboard?.on('keydown-A', () => this.move(-1));
-    this.input.keyboard?.on('keydown-D', () => this.move(1));
+    const onWindowKey = (event: KeyboardEvent) => {
+      if (event.repeat || !this.scene.isActive()) return;
+      if (event.code === 'ArrowLeft' || event.code === 'KeyA') this.move(-1);
+      else if (event.code === 'ArrowRight' || event.code === 'KeyD') this.move(1);
+      else if (event.code === 'Space') this.startSelected();
+    };
+    window.addEventListener('keydown', onWindowKey);
+    this.events.once('shutdown', () => window.removeEventListener('keydown', onWindowKey));
+    this.events.once('destroy', () => window.removeEventListener('keydown', onWindowKey));
+
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
-    this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
     this.input.keyboard?.on('keydown-M', () => sfx.toggleMute());
     this.input.keyboard?.on('keydown-U', () => {
       sfx.play('shard');
@@ -123,11 +129,11 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
     const unlocked = save.isUnlocked(level.id);
-    const compact = world.levels.length > 3;
-    const width = compact ? 204 : 230;
+    const count = world.levels.length;
+    const width = count >= 5 ? 168 : count === 4 ? 204 : 230;
     const height = 178;
-    const gap = compact ? 22 : 34;
-    const total = world.levels.length * width + (world.levels.length - 1) * gap;
+    const gap = count >= 5 ? 14 : count === 4 ? 22 : 34;
+    const total = count * width + (count - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
     const badgeInfo = REALM_BADGES[level.theme ?? 'meadow'] ?? REALM_BADGES.meadow;
@@ -145,7 +151,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const number = this.add
-      .text(0, -height / 2 + 16, `${level.id} · ${badgeInfo.tag}`, {
+      .text(0, -height / 2 + 16, count >= 5 ? `${level.id}` : `${level.id} · ${badgeInfo.tag}`, {
         fontFamily: GAME.MONO,
         fontSize: '10px',
         fontStyle: 'bold',
@@ -156,13 +162,13 @@ export class LevelSelectScene extends Phaser.Scene {
     const name = this.add
       .text(0, -18, level.name, {
         fontFamily: GAME.FONT,
-        fontSize: '21px',
+        fontSize: count >= 5 ? '18px' : '21px',
         fontStyle: 'bold',
         color: unlocked ? '#ffffff' : '#6e8098',
         align: 'center',
         stroke: '#090c18',
         strokeThickness: 3,
-        wordWrap: { width: width - 24 },
+        wordWrap: { width: width - 18 },
       })
       .setOrigin(0.5);
 

@@ -40,6 +40,17 @@ export const THEMES: Record<ThemeName, Theme> = {
     glow: 0xc084fc,
     style: 'temple',
   },
+  core: {
+    sky: 0x0b0718,
+    skyTop: 0x05030c,
+    skyHorizon: 0x240d40,
+    hillFar: 0x160c2e,
+    hillNear: 0x241145,
+    cloud: 0x6b21a8,
+    accent: 0x56d9e8,
+    glow: 0xa855f7,
+    style: 'core',
+  },
 };
 
 export function resolveTheme(name?: string): Theme {

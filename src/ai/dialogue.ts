@@ -47,12 +47,14 @@ const BUILTIN_PERSONALITIES: Record<string, string> = {
   orrin: 'pragmatic, dry-witted rift scout stationed past the subterranean chasm to guide explorers',
   vesper: 'solemn, mysterious sanctum watcher guarding fractured temple pathways and crypt secrets',
   archon: 'ancient, encouraging core custodian tending the temple purification beacon',
+  cipher: 'resolute last sentinel at the Corrupted Core guiding the hero against the Code Guardian',
 };
 
 const THEME_DESCRIPTIONS: Record<ThemeName, string> = {
   meadow: 'overgrown sunlit digital meadow with grassy ledges',
   cave: 'echoing subterranean crystal caverns with stalactite vaults and deep chasms',
   dusk: 'twilight-lit ancient corrupted temple with stone pillars and shifting sanctums',
+  core: 'dark digital fortress at the Corrupted Core pulsing with cyan and violet energy portals',
 };
 
 export const NPC_SYSTEM_PROMPT = [
@@ -91,8 +93,11 @@ export function extractEnvironmentFeatures(level: LevelDef): string[] {
   }
 
   if (types.has('platform.moving')) features.push('moving platform lifts');
+  if (types.has('platform.disappearing')) features.push('phasing disappearing platforms');
+  if (types.has('hazard.moving')) features.push('patrolling corrupted energy saws');
   if (types.has('code.shard')) features.push('hidden glowing Code Shards');
-  if (types.has('enemy.guardian')) features.push('armored 2-stomp Corrupted Guardians');
+  if (types.has('boss.codeGuardian')) features.push('the 3-phase Code Guardian final boss');
+  else if (types.has('enemy.guardian')) features.push('armored 2-stomp Corrupted Guardians');
   else if (types.has('enemy.walker')) features.push('patrolling corrupted walkers');
 
   return features;
@@ -181,12 +186,16 @@ export function sanitizeDialogueLines(
 /**
  * In a static production bundle (`vite build` / `vite preview`), Vite's `/llm`
  * dev proxy does not exist. Avoid firing guaranteed-404 relative `/llm` POSTs
- * unless `VITE_AI_BASE_URL` was explicitly configured.
+ * unless `VITE_AI_BASE_URL` points to a real deployed gateway endpoint.
  */
-export function isAiGatewayConfigured(): boolean {
-  const metaEnv = import.meta.env;
-  if (metaEnv?.PROD && !metaEnv?.VITE_AI_BASE_URL) {
-    return false;
+export function isAiGatewayConfigured(
+  metaEnv: { PROD?: boolean; VITE_AI_BASE_URL?: string } | undefined = import.meta.env,
+): boolean {
+  if (metaEnv?.PROD) {
+    const baseUrl = String(metaEnv.VITE_AI_BASE_URL ?? '').trim();
+    if (!baseUrl || baseUrl === '/llm' || baseUrl.startsWith('/llm/')) {
+      return false;
+    }
   }
   return true;
 }

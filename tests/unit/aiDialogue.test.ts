@@ -4,6 +4,7 @@ import {
   extractEnvironmentFeatures,
   hydrateLevelNpcs,
   hydrateNpcDialogue,
+  isAiGatewayConfigured,
   resetDialogueCache,
   sanitizeDialogueLines,
   type NpcLike,
@@ -194,5 +195,15 @@ describe('AI-powered adaptive NPC dialogue (src/ai/dialogue.ts + src/ai/client.t
     expect(status).toBe('fallback');
     expect(npc.source).toBe('fallback');
     expect(npc.lines).toEqual(['Safe fallback 1.', 'Safe fallback 2.']);
+  });
+
+  it('disables dev-only /llm proxy path in static PROD bundles while keeping real gateways enabled', () => {
+    expect(isAiGatewayConfigured({ PROD: false, VITE_AI_BASE_URL: '/llm' })).toBe(true);
+    expect(isAiGatewayConfigured({ PROD: true, VITE_AI_BASE_URL: '' })).toBe(false);
+    expect(isAiGatewayConfigured({ PROD: true, VITE_AI_BASE_URL: '/llm' })).toBe(false);
+    expect(isAiGatewayConfigured({ PROD: true, VITE_AI_BASE_URL: '/api/ai' })).toBe(true);
+    expect(
+      isAiGatewayConfigured({ PROD: true, VITE_AI_BASE_URL: 'https://gateway.example.com/v1' }),
+    ).toBe(true);
   });
 });

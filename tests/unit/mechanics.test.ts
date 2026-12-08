@@ -190,7 +190,7 @@ describe('GuardianBrain (Corrupted Guardian enemy)', () => {
 describe('New levels integrate Code Shards and Corrupted Guardians cleanly', () => {
   it('validates all registered levels and confirms custom entities in 1-3 and 1-4', () => {
     const levels = allLevels();
-    expect(levels.map((l) => l.id)).toEqual(['1-1', '1-2', '1-3', '1-4']);
+    expect(levels.map((l) => l.id)).toEqual(['1-1', '1-2', '1-3', '1-4', '1-5']);
 
     for (const level of levels) {
       const result = validateLevel(level, level.id);
@@ -210,6 +210,7 @@ describe('New levels integrate Code Shards and Corrupted Guardians cleanly', () 
     expect(resolveTheme('meadow').style).toBe('meadow');
     expect(resolveTheme('cave').style).toBe('crystal');
     expect(resolveTheme('dusk').style).toBe('temple');
+    expect(resolveTheme('core').style).toBe('core');
 
     const mutedEvents: boolean[] = [];
     const off = bus.on('audio:muted', ({ muted }) => mutedEvents.push(muted));

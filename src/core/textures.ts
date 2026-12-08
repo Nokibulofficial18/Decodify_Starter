@@ -14,6 +14,7 @@ export const TEX = {
   hero: 'hero',
   walker: 'walker',
   guardian: 'guardian',
+  codeGuardian: 'boss-code-guardian',
   npc: 'npc',
   coin: 'coin',
   codeShard: 'code-shard',
@@ -21,6 +22,8 @@ export const TEX = {
   spring: 'spring',
   spike: 'spike',
   platform: 'platform',
+  disappearingPlatform: 'platform-phase',
+  movingHazard: 'hazard-drone',
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
@@ -31,6 +34,9 @@ export const TEX = {
   tileTempleTop: 'tile-temple-top',
   tileTempleDirt: 'tile-temple-dirt',
   tileTempleOneway: 'tile-temple-oneway',
+  tileCoreTop: 'tile-core-top',
+  tileCoreDirt: 'tile-core-dirt',
+  tileCoreOneway: 'tile-core-oneway',
 } as const;
 
 /** Resolve the matching pixel-art tileset keys for a level's theme. */
@@ -44,6 +50,9 @@ export function tilesForTheme(theme?: ThemeName): {
   }
   if (theme === 'dusk') {
     return { top: TEX.tileTempleTop, fill: TEX.tileTempleDirt, oneway: TEX.tileTempleOneway };
+  }
+  if (theme === 'core') {
+    return { top: TEX.tileCoreTop, fill: TEX.tileCoreDirt, oneway: TEX.tileCoreOneway };
   }
   return { top: TEX.tileGrass, fill: TEX.tileDirt, oneway: TEX.tileOneway };
 }
@@ -272,6 +281,69 @@ function drawTempleOneway(ctx: Ctx): void {
   ctx.fillRect(24, 14, 4, 4);
 }
 
+/* ------------------------------------------------------ Corrupted Core */
+
+function drawCoreDirt(ctx: Ctx): void {
+  ctx.fillStyle = '#120a24';
+  ctx.fillRect(0, 0, 32, 32);
+
+  // Dark digital fortress armor plating & glowing circuit traces
+  ctx.fillStyle = '#090414';
+  ctx.fillRect(0, 15, 32, 2);
+  ctx.fillRect(15, 0, 2, 32);
+
+  ctx.fillStyle = '#1e123b';
+  ctx.fillRect(2, 2, 11, 11);
+  ctx.fillRect(19, 19, 11, 11);
+
+  // Cyan & violet glowing core traces
+  ctx.fillStyle = 'rgba(86, 217, 232, 0.55)';
+  ctx.fillRect(4, 7, 7, 2);
+  ctx.fillRect(9, 5, 2, 4);
+  ctx.fillStyle = 'rgba(168, 85, 247, 0.55)';
+  ctx.fillRect(21, 23, 7, 2);
+  ctx.fillRect(21, 23, 2, 5);
+
+  ctx.strokeStyle = 'rgba(5, 2, 12, 0.7)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, 31, 31);
+}
+
+function drawCoreTop(ctx: Ctx): void {
+  drawCoreDirt(ctx);
+
+  ctx.fillStyle = '#2d1657';
+  ctx.fillRect(0, 0, 32, 9);
+  ctx.fillStyle = '#4c1d95';
+  ctx.fillRect(0, 0, 32, 5);
+  ctx.fillStyle = '#56d9e8';
+  ctx.fillRect(0, 0, 32, 2);
+
+  // Pulsing energy nodes along fortress floor trim
+  ctx.fillStyle = '#a855f7';
+  ctx.fillRect(3, 4, 5, 2);
+  ctx.fillRect(14, 4, 5, 2);
+  ctx.fillRect(24, 4, 5, 2);
+  ctx.fillStyle = '#f4f4ff';
+  ctx.fillRect(15, 1, 2, 2);
+}
+
+function drawCoreOneway(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#1e103d';
+  ctx.fillRect(0, 6, 32, 8);
+  ctx.fillStyle = '#56d9e8';
+  ctx.fillRect(0, 6, 32, 2);
+  ctx.fillStyle = '#a855f7';
+  ctx.fillRect(2, 9, 8, 2);
+  ctx.fillRect(22, 9, 8, 2);
+  ctx.fillStyle = '#56d9e8';
+  ctx.fillRect(14, 9, 4, 2);
+  ctx.fillStyle = '#120826';
+  ctx.fillRect(5, 14, 4, 4);
+  ctx.fillRect(23, 14, 4, 4);
+}
+
 /* -------------------------------------------------- hazards & platforms */
 
 function drawSpike(ctx: Ctx): void {
@@ -335,6 +407,59 @@ function drawPlatform(ctx: Ctx): void {
     ctx.fillStyle = '#7ef2d0';
     ctx.fillRect(x - 3, 10, 6, 3);
   });
+}
+
+function drawDisappearingPlatform(ctx: Ctx): void {
+  // 64×20 holographic corrupted phase platform (2 tiles wide)
+  ctx.clearRect(0, 0, 64, 20);
+  ctx.fillStyle = 'rgba(30, 16, 61, 0.92)';
+  rounded(ctx, 1, 2, 62, 14, 4);
+  ctx.fill();
+
+  ctx.strokeStyle = '#56d9e8';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(2, 3, 60, 12);
+
+  // Segmented holographic phase cells
+  ctx.fillStyle = '#a855f7';
+  for (let x = 7; x < 56; x += 12) {
+    ctx.fillRect(x, 7, 8, 4);
+  }
+  ctx.fillStyle = '#f4f4ff';
+  ctx.fillRect(6, 4, 52, 1);
+}
+
+function drawMovingHazard(ctx: Ctx): void {
+  // 28×28 spinning corrupted data saw / energy drone
+  ctx.clearRect(0, 0, 28, 28);
+
+  // 8-point saw blades
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const outerAngle = (i * Math.PI) / 4;
+    const innerAngle = outerAngle + Math.PI / 8;
+    const ox = 14 + Math.cos(outerAngle) * 13;
+    const oy = 14 + Math.sin(outerAngle) * 13;
+    const ix = 14 + Math.cos(innerAngle) * 7.5;
+    const iy = 14 + Math.sin(innerAngle) * 7.5;
+    if (i === 0) ctx.moveTo(ox, oy);
+    else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Dark obsidian ring + glowing violet/white core
+  circle(ctx, 14, 14, 8);
+  ctx.fillStyle = '#170b2b';
+  ctx.fill();
+  circle(ctx, 14, 14, 5);
+  ctx.fillStyle = '#c084fc';
+  ctx.fill();
+  circle(ctx, 14, 14, 2.4);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
 }
 
 /* ---------------------------------------------------------------- items */
@@ -579,6 +704,85 @@ function drawGuardian(ctx: Ctx): void {
   frame(32, 1, -1);
 }
 
+function drawCodeGuardian(ctx: Ctx): void {
+  // Final Boss: two 48×48 frames side by side (96×48 total)
+  ctx.clearRect(0, 0, 96, 48);
+  const frame = (ox: number, bob: number, stride: number) => {
+    const top = 6 + bob;
+
+    // Floating arcane crown spires
+    ctx.fillStyle = '#56d9e8';
+    ctx.fillRect(ox + 22, 1 + bob, 4, 5);
+    ctx.fillStyle = '#a855f7';
+    ctx.fillRect(ox + 14, 3 + bob, 3, 4);
+    ctx.fillRect(ox + 31, 3 + bob, 3, 4);
+
+    // Sweeping dark-violet battle horns
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.moveTo(ox + 10, top + 7);
+    ctx.lineTo(ox + 3, top - 3);
+    ctx.lineTo(ox + 16, top + 3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(ox + 38, top + 7);
+    ctx.lineTo(ox + 45, top - 3);
+    ctx.lineTo(ox + 32, top + 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Heavy armored obsidian-indigo citadel torso
+    ctx.fillStyle = '#140e2b';
+    rounded(ctx, ox + 7, top + 2, 34, 32, 7);
+    ctx.fill();
+
+    // Royal violet mantle & pauldrons
+    ctx.fillStyle = '#3b1d70';
+    rounded(ctx, ox + 5, top + 5, 38, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = '#56d9e8';
+    ctx.fillRect(ox + 6, top + 7, 4, 8);
+    ctx.fillRect(ox + 38, top + 7, 4, 8);
+
+    // Visor helm slit
+    ctx.fillStyle = '#06040f';
+    rounded(ctx, ox + 12, top + 9, 24, 9, 3);
+    ctx.fill();
+
+    // Blazing dual cyber-archon eyes
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(ox + 15, top + 12, 6, 3);
+    ctx.fillRect(ox + 27, top + 12, 6, 3);
+    ctx.fillStyle = '#56d9e8';
+    ctx.fillRect(ox + 17, top + 12, 2, 2);
+    ctx.fillRect(ox + 29, top + 12, 2, 2);
+
+    // Glowing diamond Core Reactor in chestplate
+    ctx.beginPath();
+    ctx.moveTo(ox + 24, top + 20);
+    ctx.lineTo(ox + 30, top + 26);
+    ctx.lineTo(ox + 24, top + 32);
+    ctx.lineTo(ox + 18, top + 26);
+    ctx.closePath();
+    ctx.fillStyle = '#56d9e8';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(ox + 23, top + 25, 2, 2);
+
+    // Armored greaves
+    ctx.fillStyle = '#0d0920';
+    rounded(ctx, ox + 10 + stride, 41, 11, 6, 2);
+    ctx.fill();
+    rounded(ctx, ox + 27 - stride, 41, 11, 6, 2);
+    ctx.fill();
+  };
+
+  frame(0, 0, 2);
+  frame(48, 1, -2);
+}
+
 function drawHero(ctx: Ctx): void {
   // Fantasy Code-Seeker: azure traveler hood/tunic, glowing cyan visor eyes, crimson rune scarf
   const cloak = '#2563eb';
@@ -721,15 +925,22 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileTempleTop, 32, 32, drawTempleTop);
   makeCanvas(scene, TEX.tileTempleOneway, 32, 32, drawTempleOneway);
 
+  makeCanvas(scene, TEX.tileCoreDirt, 32, 32, drawCoreDirt);
+  makeCanvas(scene, TEX.tileCoreTop, 32, 32, drawCoreTop);
+  makeCanvas(scene, TEX.tileCoreOneway, 32, 32, drawCoreOneway);
+
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
+  makeCanvas(scene, TEX.disappearingPlatform, 64, 20, drawDisappearingPlatform);
+  makeCanvas(scene, TEX.movingHazard, 28, 28, drawMovingHazard);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.codeShard, 28, 28, drawCodeShard);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
   makeCanvas(scene, TEX.guardian, 64, 32, drawGuardian);
+  makeCanvas(scene, TEX.codeGuardian, 96, 48, drawCodeGuardian);
 
   // Crisp square pixel particle for cohesive pixel-art bursts
   makeCanvas(scene, TEX.particle, 6, 6, (ctx) => {
@@ -744,6 +955,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
 
   addStripFrames(scene, TEX.walker, 2, 32);
   addStripFrames(scene, TEX.guardian, 2, 32);
+  addStripFrames(scene, TEX.codeGuardian, 2, 48);
 }
 
 function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {

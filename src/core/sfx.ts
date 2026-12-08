@@ -19,6 +19,8 @@ export type SfxKind =
   | 'shard'
   | 'stomp'
   | 'armorBreak'
+  | 'bossHit'
+  | 'shockwave'
   | 'spring'
   | 'hurt'
   | 'talk'
@@ -51,6 +53,12 @@ const MELODIES: Record<ThemeName, { tempoMs: number; wave: OscillatorType; lead:
     wave: 'triangle',
     lead: [62, 65, 69, 70, 69, 65, 62, 0, 62, 67, 69, 73, 70, 69, 65, 61],
     bass: [38, 38, 0, 45, 39, 0, 45, 0, 38, 38, 0, 43, 37, 0, 45, 0],
+  },
+  core: {
+    tempoMs: 185,
+    wave: 'square',
+    lead: [64, 67, 71, 72, 71, 67, 76, 75, 71, 67, 64, 67, 72, 71, 66, 64],
+    bass: [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 47, 47, 42, 40],
   },
 };
 
@@ -135,6 +143,13 @@ class SoundSystem {
         case 'armorBreak':
           this.sweep(ctx, 'sawtooth', 480, 140, now, 0.14, 0.1);
           this.tone(ctx, 'square', 740, now + 0.03, 0.08, 0.08);
+          break;
+        case 'bossHit':
+          this.sweep(ctx, 'sawtooth', 560, 110, now, 0.18, 0.12);
+          this.tone(ctx, 'square', 880, now + 0.04, 0.11, 0.09);
+          break;
+        case 'shockwave':
+          this.sweep(ctx, 'sawtooth', 165, 48, now, 0.2, 0.11);
           break;
         case 'spring':
           this.sweep(ctx, 'triangle', 190, 780, now, 0.19, 0.11);

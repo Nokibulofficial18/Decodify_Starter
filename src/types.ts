@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'core';
 
 /** Theme colours + environmental backdrop style. */
 export interface Theme {
@@ -61,7 +61,7 @@ export interface Theme {
   cloud: number;
   accent: number;
   glow?: number;
-  style?: 'meadow' | 'crystal' | 'temple';
+  style?: 'meadow' | 'crystal' | 'temple' | 'core';
 }
 
 /** Payloads for the global event bus. Add your own events here. */
@@ -82,6 +82,13 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  'boss:health': {
+    name: string;
+    hp: number;
+    maxHp: number;
+    phase: 1 | 2 | 3;
+    active: boolean;
+  };
   'audio:muted': { muted: boolean };
   'tuning:changed': { key: string; value: number };
 }
